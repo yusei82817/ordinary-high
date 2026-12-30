@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>Void Master | RPG</title>
+  <!-- ゲーム画面。スタイルとエントリーポイントは外部ファイルで管理する。 -->
+  <link rel="stylesheet" href="game_style.css">
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <h1 class="brand">VOID MASTER<span>ROLE-PLAYING GAME</span></h1>
+      <div class="chapter">MAIN GAME<br><span style="color:var(--muted)">開発中プロトタイプ</span></div>
+    </header>
+
+    <main class="layout">
+      <section class="panel" aria-label="ゲーム画面">
+        <div class="panel-title">FIELD / 現在地</div>
+        <div class="scene" id="gameScene" aria-label="探索マップ">
+          <div id="mapGrid" class="map-grid" role="grid" aria-label="フィールドマップ"></div>
+          <div class="scene-caption" id="location">未踏の領域</div>
+        </div>
+        <section id="battlePanel" class="battle-panel" aria-label="戦闘コマンド" hidden>
+          <div class="battle-heading">
+            <strong id="battleTitle">敵</strong>
+            <span id="battleEnemyHp">HP -- / --</span>
+          </div>
+          <div class="battle-actions">
+            <button class="command" type="button" data-battle-action="attack">攻撃</button>
+            <button class="command" type="button" data-battle-action="defend">防御</button>
+            <button class="command" type="button" data-battle-action="ripple">波紋 <small>MP 3</small></button>
+            <button class="command" type="button" data-battle-action="assistant-menu" id="assistantMenuButton" hidden>アシスタント <small>PHASE-1</small></button>
+            <button class="command" type="button" data-battle-action="item:potion">回復薬</button>
+            <button class="command" type="button" data-battle-action="flee">逃げる</button>
+          </div>
+          <div class="assistant-actions" id="assistantActions" hidden aria-label="アシスタント技">
+            <div class="assistant-actions-heading">Cry of the Lost One · PHASE-1</div>
+            <button class="command" type="button" data-battle-action="assistant:life-hates-me">life hates me <small>即死 4%</small></button>
+            <button class="command" type="button" data-battle-action="assistant:delusional-sentiment-compensation-federation">Delusional Sentiment Compensation Federation <small>波紋補助</small></button>
+            <button class="command" type="button" data-battle-action="assistant:nombrese-oblige">Nombrese Oblige <small>呼吸準備</small></button>
+          </div>
+        </section>
+        <div class="panel-title">MESSAGE / メッセージ</div>
+        <div class="message" aria-live="polite" aria-atomic="true">
+          <span class="message-name" id="messageName">SYSTEM</span>
+          <span id="messageText">『Void Master』本編の開発拠点。ここから世界を組み立てていく。</span>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel" aria-label="プレイヤー情報">
+          <div class="panel-title">STATUS / 状態</div>
+          <div class="status-grid">
+            <div class="stat"><span class="stat-label">NAME</span><span class="stat-value" id="statName">旅人</span></div>
+            <div class="stat"><span class="stat-label">LEVEL</span><span class="stat-value" id="statLevel">1</span></div>
+            <div class="stat"><span class="stat-label">HP</span><span class="stat-value" id="statHp">32 / 32</span></div>
+            <div class="stat"><span class="stat-label">MP</span><span class="stat-value" id="statMp">8 / 8</span></div>
+            <div class="stat"><span class="stat-label">EXP</span><span class="stat-value" id="statExp">0 / 20</span></div>
+            <div class="stat"><span class="stat-label">GOLD</span><span class="stat-value" id="statGold">0</span></div>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="移動操作">
+          <div class="panel-title">MOVE / 移動</div>
+          <div class="dpad">
+            <span></span><button class="command direction" type="button" data-move="up" aria-label="上へ移動">↑</button><span></span>
+            <button class="command direction" type="button" data-move="left" aria-label="左へ移動">←</button>
+            <button class="command direction" type="button" data-move="down" aria-label="下へ移動">↓</button>
+            <button class="command direction" type="button" data-move="right" aria-label="右へ移動">→</button>
+          </div>
+          <p class="controls-hint">矢印キー / WASD で移動、Eキーで調べる</p>
+        </section>
+
+        <nav class="panel" aria-label="メインコマンド">
+          <div class="panel-title">COMMAND / コマンド</div>
+          <div class="commands">
+            <button class="command" type="button" data-command="explore"><span>探索</span><small>EXPLORE ›</small></button>
+            <button class="command" type="button" data-command="status"><span>ステータス</span><small>STATUS ›</small></button>
+            <button class="command" type="button" data-command="items"><span>持ち物</span><small>ITEMS ›</small></button>
+            <button class="command" type="button" data-command="monsters"><span>Monster図鑑</span><small>BESTIARY ›</small></button>
+            <button class="command" type="button" data-command="shop" id="shopCommand" disabled><span>店を調べる</span><small>SHOP ›</small></button>
+            <button class="command" type="button" data-command="save"><span>セーブ</span><small>SAVE ›</small></button>
+            <button class="command" type="button" data-command="load"><span>ロード</span><small>LOAD ›</small></button>
+            <button class="command" type="button" data-command="settings"><span>設定</span><small>OPTIONS ›</small></button>
+            <div class="account-menu" aria-label="アカウント">
+              <button class="command" type="button" onclick="location.href='auth.html?mode=signup'">
+                <span>新規登録</span>
+                <small>REGISTER ›</small>
+              </button>
+              <button class="command" type="button" onclick="location.href='auth.html?mode=login'">
+                <span>ログイン</span>
+                <small>LOGIN ›</small>
+              </button>
+            </div>
+          </div>
+        </nav>
+      </aside>
+    </main>
+
+    <footer>
+      <span>VOID MASTER · GAME SHELL</span>
+      <span class="notice" id="systemStatus">ゲームエンジン起動中</span>
+    </footer>
+  </div>
+
+  <dialog id="menuDialog" class="menu-dialog" aria-labelledby="dialogTitle">
+    <div class="dialog-header">
+      <h2 id="dialogTitle">メニュー</h2>
+      <button id="closeDialog" class="close-dialog" type="button" aria-label="閉じる">×</button>
+    </div>
+    <div id="dialogBody" class="dialog-body"></div>
+  </dialog>
+
+  <script type="module" src="game_script.js"></script>
+</body>
+</html>
