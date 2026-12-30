@@ -1,0 +1,283 @@
+:root {
+      color-scheme: dark;
+      --bg: #090d18;
+      --panel: rgba(16, 24, 42, .92);
+      --panel-light: rgba(27, 39, 63, .9);
+      --line: rgba(132, 171, 222, .32);
+      --text: #e8efff;
+      --muted: #94a5c4;
+      --accent: #83c9ff;
+      --gold: #e5cc8b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(39, 80, 137, .25), transparent 55%),
+        linear-gradient(160deg, #10182a 0%, var(--bg) 60%, #080b12 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Noto Sans JP", sans-serif;
+      letter-spacing: .035em;
+    }
+    button { font: inherit; }
+    .shell { width: min(1120px, 100%); margin: 0 auto; padding: 24px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 8px 2px 20px; border-bottom: 1px solid var(--line); margin-bottom: 22px;
+    }
+    .brand { margin: 0; font-size: clamp(1.25rem, 3vw, 1.8rem); font-weight: 600; letter-spacing: .16em; }
+    .brand span { display: block; color: var(--muted); font-size: .65rem; letter-spacing: .28em; margin-top: 5px; }
+    .chapter { color: var(--gold); font-size: .85rem; text-align: right; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, .9fr); gap: 18px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 16px 44px #0003; }
+    .panel-title { padding: 12px 16px; border-bottom: 1px solid var(--line); background: #ffffff06; color: var(--accent); font-size: .8rem; letter-spacing: .16em; }
+    .scene {
+      min-height: 340px; display: grid; place-items: center; position: relative; overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 58%, #25466a55 0%, transparent 44%),
+        linear-gradient(180deg, #101b30 0%, #111827 56%, #080d17 100%);
+    }
+    .scene::before, .scene::after { content: ""; position: absolute; inset: auto; border: 1px solid #83c9ff18; border-radius: 50%; width: 260px; height: 260px; }
+    .scene::after { width: 350px; height: 350px; }
+    .sigil { position: relative; z-index: 1; color: #a4d9ff; font-size: clamp(4rem, 12vw, 7rem); font-weight: 200; text-shadow: 0 0 28px #69baff80; opacity: .85; }
+    .scene-caption { position: absolute; bottom: 16px; left: 18px; right: 18px; text-align: center; color: #9eacc4; font-size: .82rem; }
+    .message { min-height: 130px; padding: 18px 20px; line-height: 1.9; color: #d9e4f8; }
+    .message-name { display: block; margin-bottom: 6px; color: var(--gold); font-size: .82rem; }
+    .side { display: grid; align-content: start; gap: 18px; }
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px; }
+    .stat { padding: 10px; border: 1px solid #ffffff0d; border-radius: 6px; background: #ffffff04; }
+    .stat-label { display: block; color: var(--muted); font-size: .72rem; margin-bottom: 5px; }
+    .stat-value { font-size: .95rem; }
+    .commands { display: grid; gap: 8px; padding: 14px; }
+    .command {
+      width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px;
+      color: var(--text); background: #ffffff05; cursor: pointer; transition: border-color .18s, background .18s, transform .18s;
+    }
+    .command:hover, .command:focus-visible { border-color: var(--accent); background: #83c9ff12; outline: none; }
+    .command:active { transform: translateY(1px); }
+    .command small { color: var(--muted); }
+    footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; color: var(--muted); font-size: .72rem; }
+    .notice { color: var(--gold); }
+    @media (max-width: 720px) {
+      .shell { padding: 14px; }
+      .layout { grid-template-columns: 1fr; }
+      .scene { min-height: 260px; }
+      header { align-items: flex-start; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+
+/* RPG engine interface */
+.scene { min-height: 390px; padding: 12px 10px 38px; }
+.map-grid {
+  display: grid;
+  width: min(100%, 570px);
+  gap: 1px;
+  z-index: 1;
+  user-select: none;
+}
+.map-tile {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  border-radius: 0;
+  font-size: clamp(.55rem, 1.8vw, .95rem);
+  line-height: 1;
+  background: #b3c9e00b;
+  border: 1px solid #ffffff08;
+}
+.tile-wall { background: #263447; color: transparent; border-color: transparent; }
+.tile-floor { color: transparent; background: #172334; border-color: transparent; }
+.tile-player { color: #d8f2ff; background: #66baff2b; border-color: #8ad0ff; box-shadow: inset 0 0 0 2px #8ad0ff; }
+.tile-enemy { color: transparent; background: #172334; border-color: transparent; }
+.tile-relic { color: transparent; background: #172334; border-color: transparent; }
+.battle-panel { padding: 14px; border-bottom: 1px solid var(--line); background: #1a1420; }
+.battle-panel[hidden] { display: none; }
+.battle-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.battle-heading strong { color: #ffb7bc; }
+.battle-heading span { color: var(--muted); font-size: .8rem; }
+.battle-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.battle-actions .command { justify-content: center; }
+.command:disabled { opacity: .4; cursor: not-allowed; }
+.dpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 12px 24px 4px; }
+.direction { min-height: 42px; justify-content: center; font-size: 1.1rem; }
+.controls-hint { margin: 4px 12px 12px; color: var(--muted); font-size: .72rem; text-align: center; }
+.menu-dialog {
+  width: min(480px, calc(100% - 28px));
+  max-height: min(80vh, 680px);
+  padding: 0;
+  color: var(--text);
+  background: #101827;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 24px 80px #0009;
+}
+.menu-dialog::backdrop { background: #030711bd; backdrop-filter: blur(4px); }
+.dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.dialog-header h2 { margin: 0; font-size: 1rem; color: var(--accent); letter-spacing: .12em; }
+.close-dialog { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 6px; color: var(--text); background: transparent; cursor: pointer; font-size: 1.3rem; }
+.dialog-body { max-height: calc(80vh - 70px); overflow: auto; padding: 16px 18px 20px; line-height: 1.7; }
+.inventory-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #ffffff12; }
+.inventory-row p { margin: 3px 0 0; color: var(--muted); font-size: .8rem; }
+.inventory-row .command { width: auto; flex-shrink: 0; }
+.status-list { display: grid; grid-template-columns: 1fr auto; gap: 8px 18px; margin: 0; }
+.status-list dt { color: var(--muted); }
+.status-list dd { margin: 0; text-align: right; }
+.danger-command { border-color: #b65b6a; color: #ffb7bc; margin-top: 8px; }
+@media (max-width: 720px) {
+  .scene { min-height: 310px; padding-inline: 4px; }
+  .map-grid { gap: 1px; }
+  .map-tile { border-radius: 0; font-size: clamp(.48rem, 2vw, .75rem); }
+  .dpad { padding-inline: 40px; }
+}
+
+
+/* Six exploration regions */
+.tile-exit { color: transparent; background: #344052; border-color: transparent; }
+
+
+
+
+
+
+
+
+
+
+/* Flat tile foundations for a future 64x64px tile-art pipeline. */
+.map-tile { position: relative; overflow: hidden; border-width: 0; }
+.map-grid[data-area="village"] .tile-floor { background: #55784b; }
+.map-grid[data-area="forest"] .tile-floor { background: #285b3b; }
+.map-grid[data-area="sea"] .tile-floor { background: #245c88; }
+.map-grid[data-area="cave"] .tile-floor { background: #555965; }
+.map-grid[data-area="port"] .tile-floor { background: #8a7850; }
+.map-grid[data-area="volcano"] .tile-floor { background: #73372d; }
+.map-tile.has-enemy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(255 35 45 / 48%);
+  pointer-events: none;
+}
+.map-tile.is-player { z-index: 1; }
+
+
+/* 神域の入江: 月光に沈む神秘的な水辺 */
+.map-grid[data-area="inlet"] .tile-floor {
+  background: #274a68;
+  box-shadow: inset 0 0 0 1px #8adfff12;
+}
+.map-grid[data-area="inlet"] .tile-exit {
+  background: #b8e8ff;
+  box-shadow: 0 0 8px #86d9ff99;
+}
+.map-grid[data-area="inlet"] .tile-player {
+  background: #a3eaff55;
+  border-color: #d6f7ff;
+  box-shadow: inset 0 0 0 2px #d6f7ff, 0 0 12px #8adfff99;
+}
+
+
+/* Cry of the Lost One: PHASE-1 battle command expansion */
+.assistant-actions { display: grid; gap: 8px; padding: 12px 14px 14px; border-top: 1px solid var(--line); background: #121b2b; }
+.assistant-actions[hidden] { display: none; }
+.assistant-actions-heading { color: var(--gold); font-size: .78rem; letter-spacing: .08em; }
+.assistant-actions .command { font-size: .86rem; }
+.assistant-actions .command small { white-space: nowrap; }
+
+.command[hidden] { display: none !important; }
+
+/* 汎用岩壁: 衝突判定のある障害物タイルすべてに共通適用 */
+.map-tile.tile-wall {
+  background-image: url("assets/汎用タイルマップ画像/汎用岩壁.jpeg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+
+/* 店舗タイル */
+.map-tile.tile-shop { color: #f5f0d5; background: #8b6845; border: 1px solid #f1d39a; font-weight: 700; text-shadow: 0 1px 3px #000; }
+.map-tile.tile-shop-general { background: #8a6841; }
+.map-tile.tile-shop-weapon { background: #8d4148; border-color: #ffb7bc; }
+.map-tile.tile-shop-armor { background: #3f6b80; border-color: #b8e8ff; }
+.map-grid[data-area="river-village"] .tile-floor { background: #6b9460; }
+.map-grid[data-area="river-village"] .tile-wall { background: #3978a1; }
+.map-grid[data-area="river-village"] .tile-exit { background: #b7d8a4; }
+
+
+/* 32px terrain and shop artwork layers */
+.map-tile { isolation: isolate; image-rendering: pixelated; }
+.tile-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+}
+.tile-floor-art { z-index: -1; }
+.map-tile:not(.tile-wall) { background-color: #172334; }
+.map-tile.tile-shop { border: 0; background: transparent; color: transparent; text-shadow: none; }
+.tile-shop-sprite { z-index: 1; object-fit: contain; }
+.tile-marker {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tile-player-marker {
+  color: #e4f6ff;
+  font-size: clamp(.65rem, 2vw, 1rem);
+  text-shadow: 0 1px 3px #00101f, 0 0 5px #00101f;
+}
+.tile-exit-marker {
+  color: #f5f3d5;
+  background: #0b172c38;
+  font-size: clamp(.55rem, 1.7vw, .85rem);
+  text-shadow: 0 1px 3px #00101f;
+}
+.tile-relic-marker {
+  color: #ffe9a6;
+  font-size: clamp(.65rem, 2vw, 1rem);
+  text-shadow: 0 0 6px #fff0a0;
+}
+.map-tile.has-enemy::after { z-index: 3; }
+.map-tile.is-player { z-index: 4; }
+
+
+/* Monster図鑑 */
+.monster-book-intro { color: var(--muted); line-height: 1.65; margin: 0 0 14px; }
+.monster-book-entry {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff04;
+  padding: 12px 14px;
+  margin: 0 0 10px;
+  line-height: 1.6;
+}
+.monster-book-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.monster-book-heading strong { color: var(--accent); }
+.monster-book-kills { color: var(--gold); white-space: nowrap; font-size: .85rem; }
+.monster-book-entry p { margin: 7px 0 0; }
+.monster-book-alias { color: var(--gold); }
+.monster-book-stats { padding: 8px; background: #0003; border-radius: 5px; font-size: .9rem; }
+@media (max-width: 560px) {
+  .monster-book-heading { flex-direction: column; gap: 2px; }
+  .monster-book-stats { overflow-wrap: anywhere; }
+}
+
+/* Account commands in the main command panel */
+.account-menu {
+  display: grid;
+  gap: 8px;
+}
