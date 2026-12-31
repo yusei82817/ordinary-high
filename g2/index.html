@@ -55,6 +55,11 @@ button{font:inherit}
 .final-title .tag{margin:26px 0 0;color:#c3d5ee;font-size:11px;letter-spacing:.34em;line-height:1.8}
 .final-title .line{width:220px;height:1px;margin:26px 0;background:linear-gradient(90deg,transparent,#d6eaff,transparent)}
 .final-title .note{margin:0;color:#a7b5cd;font-size:11px;letter-spacing:.18em}\n.stage.finished .sequence,.stage.finished .header{opacity:0;visibility:hidden}
+.monologue{position:absolute;z-index:5;left:50%;bottom:clamp(100px,17vh,160px);width:min(780px,86vw);transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .65s ease}
+.monologue.visible{opacity:1}
+.monologue .chapter{margin:0 0 13px;color:#9fc8f0;font:10px Georgia,serif;letter-spacing:.38em;text-shadow:0 2px 12px #020611}
+.monologue .line{margin:0;color:#f1f5ff;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(14px,2vw,19px);font-weight:400;line-height:2.05;letter-spacing:.12em;text-shadow:0 2px 12px rgba(0,0,0,.95),0 0 24px rgba(0,0,0,.9)}
+@media(max-width:600px){.monologue{bottom:clamp(112px,18vh,155px);width:88vw}.monologue .line{font-size:14px;line-height:1.9;letter-spacing:.07em}}
 .controls{position:absolute;left:0;right:0;bottom:clamp(22px,4vh,42px);display:flex;align-items:center;justify-content:center;gap:20px;z-index:4}
 .start-button,.skip-button,.sound-button{border:0;background:transparent;color:#dbe9ff;cursor:pointer;letter-spacing:.22em}
 .start-button{padding:15px 28px;border:1px solid rgba(195,224,255,.48);font-size:11px;min-width:190px;transition:background .25s,border-color .25s,box-shadow .25s}
@@ -113,6 +118,7 @@ button{font:inherit}
 <p class="kicker">A TALE WRITTEN IN LIGHT</p><h1 class="title">Volt &amp; Star</h1><div class="rule"></div><p class="subtitle">雷光の軌跡、星々の記憶。</p>
 </section>
 <section class="final-title" id="finalTitle" aria-live="polite"><div class="brand">Rhythmos<br>Volt and Star</div><p class="tag">TWO RHYTHMS. ONE UNIVERSE.</p><div class="line"></div><p class="note">OPENING COMPLETE</p></section>
+<section class="monologue" id="monologue" aria-live="polite" aria-atomic="true"><p class="chapter" id="chapter"></p><p class="line" id="monologueLine"></p></section>
 <div class="controls" id="controls"><button class="start-button" id="start" type="button">BEGIN THE STORY</button><button class="skip-button" id="skip" type="button">SKIP INTRO</button><button class="sound-button" id="sound" type="button" aria-pressed="true">SOUND ON</button></div>
 <p class="hint" id="hint">音声が再生されます。音量にご注意ください。</p>
 <audio id="music" preload="auto" src="./ステラと塔の物語.mp3"></audio>
@@ -120,11 +126,33 @@ button{font:inherit}
 <script>
 (()=>{
 const stage=document.getElementById('stage'),gate=document.getElementById('audioGate'),gateLaunch=document.getElementById('gateLaunch'),audio=document.getElementById('music'),start=document.getElementById('start'),skip=document.getElementById('skip'),sound=document.getElementById('sound'),finalTitle=document.getElementById('finalTitle'),hint=document.getElementById('hint'),canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
-let running=false,muted=false,raf=0,stars=[];
+let running=false,muted=false,raf=0,stars=[],introStartedAt=0,introTimer=0;
+const monologue=document.getElementById('monologue'),chapter=document.getElementById('chapter'),monologueLine=document.getElementById('monologueLine');
+const narration=[
+[0,'PROLOGUE','この世界には、夜になると星を数える者がいる。\nけれど、星の数を正しく知る者は誰もいない。'],
+[10000,'PROLOGUE','空に浮かぶ光は、遠い過去の残響だという。\n誰かが見上げた願い。誰かが失くした記憶。'],
+[20000,'PROLOGUE','そして、地上には一本の塔が立っている。\n雲を貫き、星に手を伸ばすように。'],
+[30000,'THE TOWER','塔の名を知る者はいない。\nただ、そこへ向かった人々は、同じ言葉を残した。'],
+[40000,'THE TOWER','「あの光の向こうに、答えがある」と。\n答えが何なのかも知らないままに。'],
+[50000,'THE TOWER','僕も、その言葉を信じていた。\n信じること以外に、進む理由がなかったから。'],
+[60000,'THE SIGNAL','ある夜、空が裂けた。\n星の静寂を切り裂いて、青白い雷光が走った。'],
+[70000,'THE SIGNAL','それは嵐ではなかった。\n空の彼方から、何かが僕を呼んでいた。'],
+[80000,'THE SIGNAL','胸の奥で、止まっていた時計が動き出す。\n忘れたはずの鼓動が、確かなリズムを刻み始めた。'],
+[90000,'TWO PATHS','光を追うほど、夜は深くなる。\nそれでも、足を止めることはできなかった。'],
+[100000,'TWO PATHS','塔のふもとで、ひとつの星に出会った。\nその輝きは、遠い空よりもずっと近くにあった。'],
+[110000,'TWO PATHS','触れれば消えてしまいそうで、\nそれでも目をそらせないほど、まっすぐな光だった。'],
+[120000,'THE TRUTH','雷は進むための力。星は帰る場所を示す光。\nどちらかひとつでは、ここまで来られなかった。'],
+[130000,'THE TRUTH','違う軌跡を描いてきたふたつの光が、\n今、同じ場所で重なろうとしている。'],
+[140000,'THE TRUTH','塔が隠していたものは、奇跡でも運命でもない。\n選ぶことを恐れない、僕たち自身の意志だ。'],
+[150000,'THE BEGINNING','この先に何が待っているのか、まだわからない。\n明日が来る保証だって、どこにもない。'],
+[160000,'THE BEGINNING','それでも、僕は進む。\n君と見つけたこの光を、消さないために。'],
+[170000,'VOLT AND STAR','これは、雷光と星が出会う物語。\nふたつのリズムが、ひとつの世界を動かす物語。']
+];
 function resize(){const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*d);canvas.height=Math.floor(innerHeight*d);ctx.setTransform(d,0,0,d,0,0);stars=Array.from({length:Math.min(220,Math.floor(innerWidth*innerHeight/6500))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.35+.2,a:Math.random()*.65+.15,s:Math.random()*.45+.08,p:Math.random()*6.28}))}
 function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const s of stars){s.p+=.018;const a=s.a*(.7+.3*Math.sin(s.p));ctx.fillStyle='rgba(210,231,255,'+a+')';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();if(running)s.y-=s.s*.12;if(s.y<0)s.y=innerHeight}raf=requestAnimationFrame(draw)}
-function finish(){if(!running&&stage.classList.contains('finished'))return;running=false;stage.classList.add('finished');finalTitle.classList.add('show');hint.textContent='';controls.style.opacity='0';controls.style.pointerEvents='none';}
-async function begin(){if(running)return;running=true;gate.classList.add('leaving');stage.classList.add('started');start.textContent='PLAYING';hint.textContent='';audio.volume=muted?0:.72;try{await audio.play()}catch(e){hint.textContent='音声を再生できませんでした。ブラウザの設定をご確認ください。'}audio.addEventListener('ended',finish,{once:true});}
+function finish(){if(!running&&stage.classList.contains('finished'))return;running=false;clearInterval(introTimer);monologue.classList.remove('visible');audio.pause();stage.classList.add('finished');finalTitle.classList.add('show');hint.textContent='';controls.style.opacity='0';controls.style.pointerEvents='none';}
+function updateMonologue(){const elapsed=performance.now()-introStartedAt;let active=narration[0];for(const item of narration){if(elapsed>=item[0])active=item;else break}const index=narration.indexOf(active);if(monologue.dataset.index!==String(index)){monologue.dataset.index=String(index);monologue.classList.remove('visible');setTimeout(()=>{chapter.textContent=active[1];monologueLine.textContent=active[2];monologue.classList.add('visible')},220)}if(elapsed>=180000){clearInterval(introTimer);finish()}}
+async function begin(){if(running)return;running=true;gate.classList.add('leaving');stage.classList.add('started');start.textContent='PLAYING';hint.textContent='';audio.volume=muted?0:.72;introStartedAt=performance.now();updateMonologue();introTimer=setInterval(updateMonologue,150);try{await audio.play()}catch(e){hint.textContent='音声を再生できませんでした。ブラウザの設定をご確認ください。'}}
 gateLaunch.addEventListener('click',begin);start.addEventListener('click',begin);skip.addEventListener('click',()=>{if(!running){stage.classList.add('started')}audio.pause();finish()});
 sound.addEventListener('click',()=>{muted=!muted;audio.muted=muted;sound.textContent=muted?'SOUND OFF':'SOUND ON';sound.setAttribute('aria-pressed',String(!muted))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&running){audio.pause();finish()}else if(!running&&!stage.classList.contains('finished')&&e.key==='Enter'){begin()}});
