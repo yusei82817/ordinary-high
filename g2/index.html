@@ -57,7 +57,8 @@ button{font:inherit}
 .final-title .note{margin:0;color:#a7b5cd;font-size:11px;letter-spacing:.18em}
 .final-title{display:block;text-align:left;padding:clamp(24px,4vw,64px);background:#f5f2eb url("./ののか_OP.png") center center/cover no-repeat;color:#111}
 .final-title .brand,.final-title .tag,.final-title .line,.final-title .note{display:none}
-.final-message{position:absolute;top:clamp(24px,4vw,64px);left:clamp(24px,4vw,64px);max-width:min(680px,78vw);margin:0;color:#080808;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:clamp(18px,2.5vw,30px);font-weight:500;line-height:2;letter-spacing:.12em;white-space:pre-line;text-shadow:0 1px 1px rgba(255,255,255,.28)}\n.stage.finished .sequence,.stage.finished .header{opacity:0;visibility:hidden}
+.final-message{position:absolute;top:clamp(24px,4vw,64px);left:clamp(24px,4vw,64px);max-width:min(680px,78vw);margin:0;color:#080808;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:clamp(18px,2.5vw,30px);font-weight:500;line-height:2;letter-spacing:.12em;white-space:pre-line;text-shadow:0 1px 1px rgba(255,255,255,.28)}
+.stage.finished .sequence,.stage.finished .header{opacity:0;visibility:hidden}
 .monologue{position:absolute;z-index:5;left:50%;bottom:clamp(100px,17vh,160px);width:min(780px,86vw);transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .65s ease}
 .monologue.visible{opacity:1}
 .monologue .chapter{margin:0 0 13px;color:#9fc8f0;font:10px Georgia,serif;letter-spacing:.38em;text-shadow:0 2px 12px #020611}
@@ -120,7 +121,8 @@ button{font:inherit}
 <section class="sequence" aria-label="Opening title">
 <p class="kicker">A TALE WRITTEN IN LIGHT</p><h1 class="title">Volt &amp; Star</h1><div class="rule"></div><p class="subtitle">雷光の軌跡、星々の記憶。</p>
 </section>
-<section class="final-title" id="finalTitle" aria-live="polite"><p class="final-message">雷光。あてるならばあの男を。\n……星。あてるならばあの女を。</p></section>
+<section class="final-title" id="finalTitle" aria-live="polite"><p class="final-message">雷光。あてるならばあの男を。
+……星。あてるならばあの女を。</p></section>
 <section class="monologue" id="monologue" aria-live="polite" aria-atomic="true"><p class="chapter" id="chapter"></p><p class="line" id="monologueLine"></p></section>
 <div class="controls" id="controls"><button class="start-button" id="start" type="button">BEGIN THE STORY</button><button class="skip-button" id="skip" type="button">SKIP INTRO</button><button class="sound-button" id="sound" type="button" aria-pressed="true">SOUND ON</button></div>
 <p class="hint" id="hint">音声が再生されます。音量にご注意ください。</p>
