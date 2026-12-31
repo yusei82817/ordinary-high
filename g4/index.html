@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090b"><meta name="description" content="AFTER BELL — 一人称視点のブラウザホラーゲーム"><title>AFTER BELL | G4 Horror Project</title><link rel="stylesheet" href="./style.css"><script src="./game.js" defer></script></head>
+<body><main id="game-shell" class="game-shell"><canvas id="view" aria-label="一人称視点のゲーム画面"></canvas><div class="vignette"></div><div class="grain"></div>
+<header class="hud-top"><span>G4 / AFTER BELL</span><span id="chapter">放課後・校舎棟</span></header>
+<section class="hud-left" aria-live="polite"><div class="meter"><span>LIGHT</span><div><i id="battery-bar"></i></div><b id="battery-value">100%</b></div><div class="meter"><span>WILL</span><div><i id="will-bar"></i></div><b id="will-value">100%</b></div><p id="objective">記録片を探す 0 / 3</p></section>
+<div id="crosshair" class="crosshair">+</div><div id="prompt" class="prompt"></div><div id="message" class="message" aria-live="polite"></div><div id="danger" class="danger" aria-hidden="true"></div>
+<section id="title-screen" class="overlay"><div class="title-card"><p class="eyebrow">RHYTHMOS STUDIO / PROJECT G4</p><h1>AFTER<br><em>BELL</em></h1><p class="subtitle">チャイムが鳴った。まだ、帰ってはいけない。</p><p class="story">放課後の校舎に、聞き覚えのない足音が響く。<br>出口を開くため、残された記録を集めろ。</p><button id="start" type="button">校舎に入る</button><small>HEADPHONES RECOMMENDED · KEYBOARD & MOUSE</small></div></section>
+<section id="end-screen" class="overlay hidden"><div class="title-card"><p class="eyebrow">G4 / END OF THE NIGHT</p><h2 id="end-title">脱出</h2><p id="end-copy"></p><button id="restart" type="button">もう一度</button></div></section>
+<footer class="hud-bottom"><span>WASD 移動　SHIFT 走る　E 調べる　F ライト</span><span id="status">クリックして視点を操作</span></footer></main></body></html>
