@@ -33,7 +33,7 @@
   </g>
 
   <g class="bee-body" stroke="var(--bee-line, #25221d)" stroke-width="3" stroke-linejoin="round">
-    <path d="M25 53 9 42 17 61Z" transform="rotate(-28 25 53)" fill="var(--bee-line, #25221d)"/>
+    <path d="M25 53 9 42 17 61Z" transform="rotate(-45 25 53)" fill="var(--bee-line, #25221d)"/>
     <path d="M25 42C36 31 68 31 88 39c12 5 17 16 12 27-5 12-23 17-44 14-22-3-37-14-36-26 0-5 2-9 5-12Z" fill="url(#bee-gold)"/>
     <path d="M48 35c-4 12-4 31 2 44M69 36c-6 13-7 30-2 45" fill="none" stroke-width="7"/>
     <path d="M48 35c-4 12-4 31 2 44M69 36c-6 13-7 30-2 45" fill="none" stroke="var(--bee-line, #25221d)" stroke-width="3"/>
