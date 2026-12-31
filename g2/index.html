@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050817">
+<meta name="description" content="Rhythmos Volt and Star - 雷光と星々が交差する、二つのリズム。">
+<meta property="og:title" content="Rhythmos Volt and Star">
+<meta property="og:description" content="Two rhythms. One universe.">
+<title>Rhythmos Volt and Star | Opening</title>
+<style>
+:root{color-scheme:dark;--ink:#050817;--ice:#b9eaff;--gold:#f5d98c;--muted:#aab5ca}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink)}
+body{font-family:"Yu Gothic","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;color:#f5f7ff}
+button{font:inherit}
+.stage{position:relative;isolation:isolate;width:100%;height:100%;min-height:520px;overflow:hidden;background:radial-gradient(ellipse at 50% 68%,#17264a 0%,#0a1027 36%,#050817 72%,#02040b 100%)}
+#stars{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.aurora{position:absolute;inset:-30%;z-index:-1;opacity:0;background:conic-gradient(from 210deg at 50% 55%,transparent 0 22%,rgba(61,139,255,.12) 28%,transparent 38%,rgba(155,112,255,.10) 52%,transparent 68%);filter:blur(48px);transform:rotate(-12deg);transition:opacity 4s}
+.started .aurora{opacity:1;animation:aurora 18s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:rotate(12deg) scale(1.12)}}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 35%,rgba(0,0,0,.3) 100%),linear-gradient(0deg,rgba(1,3,12,.65),transparent 30%,transparent 70%,rgba(1,3,12,.35))}
+.horizon{position:absolute;left:-15%;right:-15%;bottom:-22%;height:58%;border-radius:50% 50% 0 0/12% 12% 0 0;background:linear-gradient(180deg,rgba(31,55,92,.15),rgba(5,10,27,.98) 65%);border-top:1px solid rgba(173,208,255,.18);box-shadow:0 -30px 100px rgba(71,126,220,.1)}
+.tower{position:absolute;left:50%;bottom:10%;width:min(19vw,190px);height:min(55vh,440px);min-width:100px;transform:translateX(-50%) translateY(18px) scale(.88);opacity:0;filter:drop-shadow(0 0 24px rgba(105,173,255,.18));transition:opacity 3s,transform 5s cubic-bezier(.2,.7,.2,1)}
+.started .tower{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+.tower:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#101b36,#536b8b 18%,#192c4b 34%,#8ca8c3 49%,#203653 65%,#0b142a 100%);clip-path:polygon(50% 0,60% 10%,58% 17%,68% 23%,64% 30%,74% 38%,70% 45%,83% 53%,78% 61%,88% 71%,80% 100%,20% 100%,12% 71%,22% 61%,17% 53%,30% 45%,26% 38%,36% 30%,32% 23%,42% 17%,40% 10%);box-shadow:inset 0 0 30px #c7e4ff}
+.tower:after{content:"";position:absolute;left:46%;top:12%;width:8%;height:88%;background:linear-gradient(#e9f6ff,rgba(88,167,255,.06));filter:blur(3px);opacity:.6}
+.tower-light{position:absolute;left:50%;top:8%;width:3px;height:75%;background:#c9edff;box-shadow:0 0 12px 5px #8bd5ff,0 0 65px 18px rgba(70,164,255,.45);transform:translateX(-50%);opacity:0}
+.started .tower-light{opacity:.9;animation:pulse 3s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.35;filter:brightness(1.8)}}
+.ring{position:absolute;left:50%;top:48%;width:min(60vw,700px);aspect-ratio:1;border:1px solid rgba(161,213,255,.13);border-radius:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;box-shadow:0 0 80px rgba(73,152,255,.08),inset 0 0 80px rgba(73,152,255,.05)}
+.started .ring{animation:ringIn 6s 1s forwards,ringSpin 70s 7s linear infinite}
+.ring:before,.ring:after{content:"";position:absolute;inset:9%;border:1px dashed rgba(207,226,255,.15);border-radius:50%}
+.ring:after{inset:21%;border-style:solid;border-color:rgba(246,218,153,.13)}
+@keyframes ringIn{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes ringSpin{to{rotate:360deg}}
+.shooting{position:absolute;width:140px;height:1px;background:linear-gradient(90deg,transparent,#b9eaff,transparent);filter:drop-shadow(0 0 6px #9edcff);opacity:0;transform:rotate(-35deg)}
+.started .shooting{animation:shoot 7s linear infinite}
+.shooting.one{top:22%;left:12%}.shooting.two{top:36%;right:8%;animation-delay:3s}
+@keyframes shoot{0%{translate:0 0;opacity:0}8%{opacity:.9}35%{translate:42vw 25vh;opacity:0}100%{opacity:0}}
+.header{position:absolute;top:clamp(22px,5vh,52px);left:clamp(22px,5vw,68px);right:clamp(22px,5vw,68px);display:flex;justify-content:space-between;align-items:center;color:#a9b7d0;font:11px/1.4 Georgia,serif;letter-spacing:.28em;text-transform:uppercase}
+.header .studio{color:#e3e9f7;letter-spacing:.22em}
+.sequence{position:absolute;left:50%;top:45%;width:min(90vw,850px);transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.kicker{margin:0 0 20px;color:#b7cbe9;font-size:clamp(9px,1.2vw,12px);letter-spacing:.55em;opacity:0;transition:opacity 2s}
+.started .kicker{opacity:.85}
+.title{margin:0;color:#f7f7ff;font:400 clamp(36px,8vw,88px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:.12em;text-shadow:0 0 24px rgba(157,211,255,.22),0 0 70px rgba(99,158,255,.15);opacity:0;filter:blur(12px);transform:translateY(16px) scale(1.04);transition:opacity 3s 2s,filter 3s 2s,transform 3s 2s}
+.started .title{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}
+.subtitle{margin:24px 0 0;color:#c4d4eb;font-size:clamp(10px,1.5vw,14px);letter-spacing:.48em;opacity:0;transition:opacity 2.5s 4s}
+.started .subtitle{opacity:.88}
+.rule{width:min(40vw,280px);height:1px;margin:28px auto;background:linear-gradient(90deg,transparent,rgba(196,222,255,.75),transparent);transform:scaleX(0);transition:transform 2s 3.4s}
+.started .rule{transform:scaleX(1)}
+.final-title{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;background:radial-gradient(ellipse,rgba(9,19,43,.18),rgba(2,4,12,.86));opacity:0;visibility:hidden;transition:opacity 2s,visibility 2s}
+.final-title.show{opacity:1;visibility:visible}
+.final-title .brand{font:400 clamp(34px,7vw,76px)/1.1 Georgia,serif;letter-spacing:.13em;text-shadow:0 0 40px rgba(120,190,255,.32)}
+.final-title .tag{margin:20px 0 0;color:#c3d5ee;font-size:11px;letter-spacing:.5em}
+.final-title .line{width:220px;height:1px;margin:26px 0;background:linear-gradient(90deg,transparent,#d6eaff,transparent)}
+.final-title .note{margin:0;color:#a7b5cd;font-size:11px;letter-spacing:.18em}
+.controls{position:absolute;left:0;right:0;bottom:clamp(22px,4vh,42px);display:flex;align-items:center;justify-content:center;gap:20px;z-index:4}
+.start-button,.skip-button,.sound-button{border:0;background:transparent;color:#dbe9ff;cursor:pointer;letter-spacing:.22em}
+.start-button{padding:15px 28px;border:1px solid rgba(195,224,255,.48);font-size:11px;min-width:190px;transition:background .25s,border-color .25s,box-shadow .25s}
+.start-button:hover{background:rgba(111,170,255,.12);border-color:#d9efff;box-shadow:0 0 28px rgba(112,183,255,.16)}
+.skip-button,.sound-button{font-size:10px;color:#9cabc3;padding:12px 8px}
+.start-button:focus-visible,.skip-button:focus-visible,.sound-button:focus-visible{outline:2px solid #b8e6ff;outline-offset:5px}
+.hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:rgba(164,180,208,.55);font-size:9px;letter-spacing:.2em;pointer-events:none}
+#music{display:none}
+@media(max-width:600px){.header{font-size:9px}.tower{width:34vw;height:48vh;bottom:12%}.sequence{top:42%}.controls{gap:8px;bottom:42px}.start-button{min-width:150px;padding:13px 16px}.hint{bottom:14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+<canvas id="stars" aria-hidden="true"></canvas><div class="aurora"></div><div class="ring"></div><div class="shooting one"></div><div class="shooting two"></div>
+<div class="horizon"></div><div class="tower"><div class="tower-light"></div></div><div class="vignette"></div>
+<header class="header"><span class="studio">RHYTHMOS STUDIO</span><span>AN ORIGINAL RHYTHM EXPERIENCE</span></header>
+<section class="sequence" aria-label="Opening title">
+<p class="kicker">A TALE WRITTEN IN LIGHT</p><h1 class="title">Volt &amp; Star</h1><div class="rule"></div><p class="subtitle">雷光の軌跡、星々の記憶。</p>
+</section>
+<section class="final-title" id="finalTitle" aria-live="polite"><div class="brand">Rhythmos<br>Volt and Star</div><p class="tag">TWO RHYTHMS. ONE UNIVERSE.</p><div class="line"></div><p class="note">OPENING COMPLETE</p></section>
+<div class="controls" id="controls"><button class="start-button" id="start" type="button">BEGIN THE STORY</button><button class="skip-button" id="skip" type="button">SKIP INTRO</button><button class="sound-button" id="sound" type="button" aria-pressed="true">SOUND ON</button></div>
+<p class="hint" id="hint">音声が再生されます。音量にご注意ください。</p>
+<audio id="music" preload="auto" src="./ステラと塔の物語.mp3"></audio>
+</main>
+<script>
+(()=>{
+const stage=document.getElementById('stage'),audio=document.getElementById('music'),start=document.getElementById('start'),skip=document.getElementById('skip'),sound=document.getElementById('sound'),finalTitle=document.getElementById('finalTitle'),hint=document.getElementById('hint'),canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let running=false,muted=false,raf=0,stars=[];
+function resize(){const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*d);canvas.height=Math.floor(innerHeight*d);ctx.setTransform(d,0,0,d,0,0);stars=Array.from({length:Math.min(220,Math.floor(innerWidth*innerHeight/6500))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.35+.2,a:Math.random()*.65+.15,s:Math.random()*.45+.08,p:Math.random()*6.28}))}
+function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const s of stars){s.p+=.018;const a=s.a*(.7+.3*Math.sin(s.p));ctx.fillStyle='rgba(210,231,255,'+a+')';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();if(running)s.y-=s.s*.12;if(s.y<0)s.y=innerHeight}raf=requestAnimationFrame(draw)}
+function finish(){if(!running&&stage.classList.contains('finished'))return;running=false;stage.classList.add('finished');finalTitle.classList.add('show');hint.textContent='';controls.style.opacity='0';controls.style.pointerEvents='none';}
+async function begin(){if(running)return;running=true;stage.classList.add('started');start.textContent='PLAYING';hint.textContent='';audio.volume=muted?0:.72;try{await audio.play()}catch(e){hint.textContent='音声を再生できませんでした。ブラウザの設定をご確認ください。'}audio.addEventListener('ended',finish,{once:true});}
+start.addEventListener('click',begin);skip.addEventListener('click',()=>{if(!running){stage.classList.add('started')}audio.pause();finish()});
+sound.addEventListener('click',()=>{muted=!muted;audio.muted=muted;sound.textContent=muted?'SOUND OFF':'SOUND ON';sound.setAttribute('aria-pressed',String(!muted))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){audio.pause();finish()}else if(!running&&!stage.classList.contains('finished')&&e.key==='Enter'){begin()}});
+window.addEventListener('resize',resize);resize();draw();
+})();
+</script>
+</body>
+</html>
