@@ -6,7 +6,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write # PRにコメントを書き込む権限（自動で認証される）
+  pull-requests: write
 
 jobs:
   ai-review:
@@ -18,9 +18,8 @@ jobs:
       - name: Install and start Ollama
         run: |
           curl -fsSL https://ollama.com | sh
-          ollama serve &
-          sleep 5
-          # CPU環境でも高速に動く軽量なコード特化モデル（約2GB）
+          nohup ollama serve > ollama.log 2>&1 &
+          sleep 10
           ollama pull qwen2.5-coder:3b
 
       - name: Run AI Review and Comment
@@ -28,15 +27,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          # 1. PRの差分を取得
           gh pr diff "$PR_NUMBER" > diff.txt
-
-          # 2. プロンプトと差分を結合してOllamaに投げる
           {
-            echo "あなたは熟練のソフトウェアエンジニアです。以下のGit差分をレビューし、バグの可能性、セキュリティ上の懸念、可読性の改善点を日本語で簡潔に指摘してください。問題がなければその旨を伝えてください。"
+            echo "あなたは熟練のソフトウェアエンジニアです。以下のGit差分をレビューし、バグの可能性、セキュリティ上の懸念、可読性の改善点を日本語で簡潔に指摘してください。"
             echo ""
             cat diff.txt
           } | ollama run qwen2.5-coder:3b > review.txt
-
-          # 3. PRにレビュー結果をコメント投稿
           gh pr comment "$PR_NUMBER" --body-file review.txt
