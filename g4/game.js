@@ -39,7 +39,60 @@ function updateEnemy(dt){
 function project(x,y){const dx=x-player.x,dy=y-player.y,d=Math.hypot(dx,dy),a=norm(Math.atan2(dy,dx)-player.a);return{d,a,sx:innerWidth/2+(a/(FOV/2))*(innerWidth/2)}}
 function render(){const w=innerWidth,h=innerHeight,hor=h*.5;ctx.clearRect(0,0,w,h);const cg=ctx.createLinearGradient(0,0,0,hor);cg.addColorStop(0,"#07080a");cg.addColorStop(1,"#292923");ctx.fillStyle=cg;ctx.fillRect(0,0,w,hor);const fg=ctx.createLinearGradient(0,hor,0,h);fg.addColorStop(0,"#34332d");fg.addColorStop(1,"#08090a");ctx.fillStyle=fg;ctx.fillRect(0,hor,w,h-hor);const z=new Float32Array(Math.ceil(w/2));for(let x=0;x<w;x+=2){const a=player.a-FOV/2+x/w*FOV,rx=Math.cos(a),ry=Math.sin(a);let d=0;while(d<18&&!wall(player.x+rx*d,player.y+ry*d))d+=.035;const cd=d*Math.cos(a-player.a);z[x/2]=cd;const hh=Math.min(h*2,h/(cd*.88)),tx=(player.x+rx*d)%1,ty=(player.y+ry*d)%1,edge=Math.min(tx,1-tx,ty,1-ty),beam=light?Math.max(0,1-Math.abs(x/w-.5)*1.8):.3;let shade=clamp(1-cd/10,.07,.8)*(light?.8+.2*Math.sin(elapsed*17+x*.03):.3);if(edge<.035)shade*=.55;ctx.fillStyle="rgb(" + Math.floor(54*shade) + "," + Math.floor(57*shade) + "," + Math.floor(55*shade) + ")";ctx.fillRect(x,(h-hh)/2,2,hh);if(light){ctx.fillStyle="rgba(170,160,125,"+(beam*.035*shade)+")";ctx.fillRect(x,(h-hh)/2,2,hh)}}drawRecords(z,w,h);if(enemy.active)drawEnemy(z,w,h);if(hidden){ctx.fillStyle="rgba(0,0,0,.82)";ctx.fillRect(0,0,w,h);ctx.fillStyle="#aaa397";ctx.font="12px serif";ctx.textAlign="center";ctx.fillText("息を潜める",w/2,h*.8)}}
 function drawRecords(z,w,h){for(const r of records){if(r.got)continue;const p=project(r.x,r.y);if(Math.abs(p.a)>FOV*.65||p.d<.2)continue;const col=clamp(Math.floor(p.sx/2),0,z.length-1);if(p.d>z[col]+.2)continue;const size=Math.min(h*.5,h/(p.d*.9));ctx.fillStyle=light?"#b5a477":"#403d32";ctx.fillRect(p.sx-size*.12,h*.5-size*.1,size*.24,size*.55);ctx.fillStyle="#ded4ad";ctx.fillRect(p.sx-size*.06,h*.5-size*.02,size*.12,size*.05)}}
-function drawEnemy(z,w,h){const p=project(enemy.x,enemy.y);if(Math.abs(p.a)>FOV*.7||p.d<.2)return;const col=clamp(Math.floor(p.sx/2),0,z.length-1);if(p.d>z[col]+.1)return;const size=Math.min(h*1.2,h/(p.d*.7)),x=p.sx-size*.22,y=h*.5-size*.65;ctx.save();ctx.globalAlpha=clamp(1-p.d/15,.12,.95);ctx.fillStyle="#030304";ctx.beginPath();ctx.ellipse(x+size*.22,y+size*.5,size*.22,size*.48,0,0,TAU);ctx.fill();ctx.fillStyle="#b9a9a0";ctx.fillRect(x+size*.1,y+size*.3,size*.045,size*.025);ctx.fillRect(x+size*.29,y+size*.3,size*.045,size*.025);ctx.restore()}
+function drawEnemy(z,w,h){
+ const p=project(enemy.x,enemy.y);
+ if(Math.abs(p.a)>FOV*.78||p.d<.2)return;
+ const col=clamp(Math.floor(p.sx/2),0,z.length-1);
+ if(p.d>z[col]+.12)return;
+ const size=Math.min(h*2.1,h/(p.d*.58)),cx=p.sx,top=h*.5-size*.88;
+ const near=clamp(1-p.d/9,0,1),phase=elapsed*2.1;
+ const sway=Math.sin(phase)*size*.018,step=Math.sin(phase*2.4)*size*.055;
+ ctx.save();
+ ctx.globalAlpha=clamp(1-p.d/19,.2,.98);
+ ctx.translate(sway,0);
+ // A tall, unnaturally narrow body with shoulders that hang too low.
+ ctx.shadowColor="rgba(0,0,0,.95)";ctx.shadowBlur=size*.12;
+ ctx.fillStyle="#020203";
+ ctx.beginPath();
+ ctx.moveTo(cx-size*.105,top+size*.38);
+ ctx.quadraticCurveTo(cx-size*.28,top+size*.38,cx-size*.31,top+size*.58);
+ ctx.lineTo(cx-size*.23,top+size*.91);
+ ctx.lineTo(cx-size*.13,top+size*.91);
+ ctx.lineTo(cx-size*.16,top+size*.62);
+ ctx.quadraticCurveTo(cx,top+size*.7,cx+size*.16,top+size*.62);
+ ctx.lineTo(cx+size*.13,top+size*.91);
+ ctx.lineTo(cx+size*.24,top+size*.91);
+ ctx.lineTo(cx+size*.32,top+size*.56);
+ ctx.quadraticCurveTo(cx+size*.27,top+size*.38,cx+size*.1,top+size*.38);
+ ctx.closePath();ctx.fill();
+ // Arms: long enough to look wrong, with slow independent sway.
+ ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#030304";
+ ctx.lineWidth=size*.075;
+ ctx.beginPath();ctx.moveTo(cx-size*.2,top+size*.43);ctx.quadraticCurveTo(cx-size*.34,top+size*.62+step,cx-size*.3,top+size*.88);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(cx+size*.2,top+size*.43);ctx.quadraticCurveTo(cx+size*.35,top+size*.62-step,cx+size*.29,top+size*.9);ctx.stroke();
+ // Legs separate below the coat-like torso.
+ ctx.lineWidth=size*.09;
+ ctx.beginPath();ctx.moveTo(cx-size*.105,top+size*.78);ctx.lineTo(cx-size*.12+step,top+size*1.12);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(cx+size*.105,top+size*.78);ctx.lineTo(cx+size*.12-step,top+size*1.12);ctx.stroke();
+ // Neck and tilted, featureless head framed by ragged hair.
+ ctx.fillStyle="#010102";
+ ctx.beginPath();ctx.ellipse(cx,top+size*.27,size*.145,size*.205,Math.sin(phase*.7)*.07,0,TAU);ctx.fill();
+ ctx.beginPath();ctx.moveTo(cx-size*.14,top+size*.22);ctx.quadraticCurveTo(cx-size*.19,top+size*.02,cx-size*.03,top+size*.04);ctx.quadraticCurveTo(cx+size*.18,top-size*.01,cx+size*.15,top+size*.25);ctx.lineTo(cx+size*.12,top+size*.46);ctx.lineTo(cx+size*.07,top+size*.32);ctx.lineTo(cx-size*.08,top+size*.43);ctx.lineTo(cx-size*.13,top+size*.3);ctx.closePath();ctx.fill();
+ // Only close up: two tiny, cold reflections, not cartoon eyes.
+ if(near>.32){
+  ctx.shadowBlur=size*.035;ctx.fillStyle="rgba(190,185,169,"+(.18+near*.68)+")";
+  ctx.fillRect(cx-size*.075,top+size*.27,size*.035,size*.009);
+  ctx.fillRect(cx+size*.04,top+size*.27,size*.035,size*.009);
+ }
+ // Distortion and a faint floor shadow make it feel present in the room.
+ ctx.shadowBlur=0;ctx.fillStyle="rgba(0,0,0,.45)";
+ ctx.beginPath();ctx.ellipse(cx,h*.5+size*.93,size*.25,size*.045,0,0,TAU);ctx.fill();
+ if(near>.55&&Math.sin(elapsed*17)>0.35){
+  ctx.fillStyle="rgba(120,12,16,"+(near*.11)+")";
+  ctx.fillRect(cx-size*.3,top+size*.1,size*.6,size*.85);
+ }
+ ctx.restore();
+}
 function updateHud(){$("battery-bar").style.width=battery+"%";$("battery-value").textContent=Math.ceil(battery)+"%";$("will-bar").style.width=will+"%";$("will-value").textContent=Math.ceil(will)+"%";let p=hidden?"E ロッカーから出る":"";if(!hidden){for(const r of records)if(!r.got&&dist(player,r)<1.65)p="E 記録片を拾う";for(const l of lockers)if(dist(player,l)<1.65)p="E ロッカーに隠れる";if(recordCount===3&&dist(player,{x:14.45,y:14.35})<1.8)p="E 外へ出る"}$("prompt").textContent=p}
 function loop(t){if(!running)return;const dt=Math.min((t-last)/1000||0,.04);last=t;elapsed+=dt;move(dt);if(light&&!hidden){battery=clamp(battery-dt*.72,0,100);if(battery<=0)light=false}if(keys.KeyF){keys.KeyF=false;if(battery>0){light=!light;tone(180,.05,"square",.02)}else say("電池が切れている。",2)}updateEnemy(dt);if(msgTimer>0&&(msgTimer-=dt)<=0)$("message").classList.remove("show");render();updateHud();requestAnimationFrame(loop)}
 $("start").addEventListener("click",()=>{initAudio();reset();canvas.requestPointerLock?.()});$("restart").addEventListener("click",()=>{initAudio();reset();canvas.requestPointerLock?.()});canvas.addEventListener("click",()=>{if(running)canvas.requestPointerLock?.()});document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===canvas;$("status").textContent=locked?(hidden?"ロッカーの中":"探索中"):"クリックして視点を操作"});document.addEventListener("mousemove",e=>{if(locked&&running&&!hidden)player.a+=e.movementX*.0024});document.addEventListener("keydown",e=>{keys[e.code]=true;if(e.code==="KeyE"&&!e.repeat)interact();if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault()});document.addEventListener("keyup",e=>keys[e.code]=false);window.addEventListener("blur",()=>keys={});window.addEventListener("resize",resize);resize();
