@@ -135,7 +135,7 @@ function makeRock(x,z){const y=heightAt(x,z);const geo=new THREE.DodecahedronGeo
 function generate(seed=worldSeed){worldSeed=seed;for(const m of blockMeshes.values()){world.remove(m);m.geometry.dispose()}blocks.clear();blockMeshes.clear();for(const d of decorations)world.remove(d);decorations.length=0;
 for(let x=-15;x<=15;x++)for(let z=-15;z<=15;z++){const h=heightAt(x,z),edge=Math.hypot(x,z);for(let y=0;y<h;y++){let id=y===h-1?(edge>20?"sand":(randomAt(x,z)>.91?"grass2":"grass")):(y<h-3?"stone":"dirt");addBlock(x,y,z,id,false)}}
 for(let x=-13;x<=13;x++)for(let z=-13;z<=13;z++){const r=randomAt(x*2.2,z*1.8);if(Math.hypot(x,z)>4&&r>.986)makeTree(x,z);else if(r>.977&&Math.hypot(x,z)>5)makeRock(x,z)}
-const waterGeo=new THREE.PlaneGeometry(13,10);const lake=new THREE.Mesh(waterGeo,mats.water);lake.rotation.x=-Math.PI/2;lake.position.set(13,2.45,-12);world.add(lake);decorations.push(lake);
+const lakeX=13,lakeZ=-12,lakeLevel=Math.max(1.15,heightAt(lakeX,lakeZ)-.42);const waterGeo=new THREE.PlaneGeometry(10,7);const lake=new THREE.Mesh(waterGeo,mats.water);lake.rotation.x=-Math.PI/2;lake.position.set(lakeX,lakeLevel,lakeZ);world.add(lake);decorations.push(lake);
 player.x=0;player.z=5;placePlayerSafely(0,5);player.vx=player.vy=player.vz=0;player.onGround=true;dirty=true;statusEl.textContent="WORLD READY";updateBiome()}
 function updateBiome(){const d=Math.hypot(player.x,player.z);biomeEl.textContent=d>20?"HIGHLANDS":d>13?"DRYLAND":"MEADOW"}
 let dirty=false;function saveWorld(){const data={seed:worldSeed,time:worldTime,blocks:[...blocks].map(([k,id])=>[k,id]),player:{x:player.x,y:player.y,z:player.z}};try{localStorage.setItem("open-frontier-save",JSON.stringify(data));dirty=false;notify("世界を保存しました")}catch(e){notify("保存に失敗しました")}}
