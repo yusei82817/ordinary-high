@@ -126,7 +126,7 @@ function addBlock(x,y,z,id,save=true){x=Math.round(x);y=Math.round(y);z=Math.rou
 function removeBlock(x,y,z){const k=keyOf(x,y,z),mesh=blockMeshes.get(k);if(!mesh)return false;world.remove(mesh);mesh.geometry.dispose();blocks.delete(k);blockMeshes.delete(k);dirty=true;return true}
 function placePlayerSafely(preferredX=0,preferredZ=5){
  const candidates=[];for(let radius=0;radius<=8;radius++)for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!==radius)continue;candidates.push([preferredX+dx,preferredZ+dz])}
- for(const [x,z] of candidates){const top=Math.floor(heightAt(x,z)-1);const px=x,pz=z;for(let y=top+1;y<=top+5;y++){const box=playerBox(px,y+1.8,pz);if(!overlapsWorld(box)){player.x=px;player.z=pz;player.y=y+1.8;player.vx=player.vy=player.vz=0;player.onGround=true;return true}}}
+ for(const [x,z] of candidates){const top=Math.floor(heightAt(x,z)-1);const px=x,pz=z;for(let y=top+1;y<=top+5;y++){const box=playerBox(px,y+2.3,pz);if(!overlapsWorld(box)){player.x=px;player.z=pz;player.y=y+2.3;player.vx=player.vy=player.vz=0;player.onGround=true;return true}}}
  player.x=0;player.z=0;player.y=8;player.vx=player.vy=player.vz=0;player.onGround=false;return false;
 }
 function makeTree(x,z){const y=heightAt(x,z);for(let i=1;i<=3;i++)addBlock(x,y+i,z,"wood",false);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=3;dy<=5;dy++){if(Math.abs(dx)+Math.abs(dz)+(dy===5?1:0)<=4&&randomAt(x+dx*3+dy,z+dz)>.12)addBlock(x+dx,y+dy,z+dz,randomAt(x+dx,z+dz)>.5?"leaves":"leaves",false)}}
