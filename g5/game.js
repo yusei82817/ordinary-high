@@ -2,6 +2,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const canvas=document.querySelector("#world"),root=document.querySelector("#game-root");
 console.log("[OPEN FRONTIER] game.js loaded");
+const QUALITY_LOW=(navigator.deviceMemory!==undefined&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency!==undefined&&navigator.hardwareConcurrency<=4);
+console.log("[OPEN FRONTIER] quality profile:",QUALITY_LOW?"LOW (flat colors, no textures)":"TEXTURED");
 const overlay=document.querySelector("#overlay"),pausePanel=document.querySelector("#pause-panel"),loading=document.querySelector("#loading");
 const hint=document.querySelector("#hint"),toastEl=document.querySelector("#toast");
 const clockEl=document.querySelector("#clock"),positionEl=document.querySelector("#position"),biomeEl=document.querySelector("#biome"),statusEl=document.querySelector("#world-status");
@@ -40,12 +42,14 @@ const starGeo=new THREE.BufferGeometry();starGeo.setAttribute("position",new THR
 const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xe4edff,size:.48,transparent:true,opacity:.0,depthWrite:false}));scene.add(stars);
 function makeSunFallback(){const cv=document.createElement("canvas");cv.width=256;cv.height=128;const g=cv.getContext("2d");const grad=g.createLinearGradient(0,0,0,128);grad.addColorStop(0,"#ffb52e");grad.addColorStop(.5,"#fff2a1");grad.addColorStop(1,"#e74b16");g.fillStyle=grad;g.fillRect(0,0,256,128);for(let i=0;i<1800;i++){g.fillStyle=i%2?"rgba(255,245,160,.13)":"rgba(190,42,0,.10)";g.fillRect(Math.random()*256,Math.random()*128,1+Math.random()*5,1)}return new THREE.CanvasTexture(cv)}
 function makeCloudFallback(){const cv=document.createElement("canvas");cv.width=512;cv.height=256;const g=cv.getContext("2d");g.fillStyle="#777";g.fillRect(0,0,512,256);for(let i=0;i<1700;i++){const x=Math.random()*512,y=Math.random()*256,r=5+Math.random()*25;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,"rgba(255,255,255,.7)");q.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}return new THREE.CanvasTexture(cv)}
-const sunFallback=makeSunFallback(),cloudFallback=makeCloudFallback();
-sunDisc.material.map=sunFallback;sunDisc.material.needsUpdate=true;
-cloudShell.material.alphaMap=cloudFallback;cloudFallback.colorSpace=THREE.NoColorSpace;cloudFallback.wrapS=THREE.RepeatWrapping;cloudFallback.wrapT=THREE.ClampToEdgeWrapping;cloudFallback.needsUpdate=true;
-// Procedural sun material avoids Wikimedia redirect CORS failures.
-celestialLoader.load("https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg",t=>{t.colorSpace=THREE.SRGBColorSpace;moonDisc.material.map=t;moonDisc.material.needsUpdate=true},undefined,()=>{});
-celestialLoader.load("https://clouds.matteason.co.uk/images/2048x1024/clouds.jpg",t=>{t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;cloudShell.material.alphaMap=t;cloudShell.material.needsUpdate=true},undefined,()=>{});
+if(!QUALITY_LOW){
+ const sunFallback=makeSunFallback(),cloudFallback=makeCloudFallback();
+ sunDisc.material.map=sunFallback;sunDisc.material.needsUpdate=true;
+ cloudShell.material.alphaMap=cloudFallback;cloudFallback.colorSpace=THREE.NoColorSpace;cloudFallback.wrapS=THREE.RepeatWrapping;cloudFallback.wrapT=THREE.ClampToEdgeWrapping;cloudFallback.needsUpdate=true;
+ // Procedural sun material avoids Wikimedia redirect CORS failures.
+ celestialLoader.load("https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg",t=>{t.colorSpace=THREE.SRGBColorSpace;moonDisc.material.map=t;moonDisc.material.needsUpdate=true},undefined,()=>{});
+ celestialLoader.load("https://clouds.matteason.co.uk/images/2048x1024/clouds.jpg",t=>{t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;cloudShell.material.alphaMap=t;cloudShell.material.needsUpdate=true},undefined,()=>{});
+}
 const weatherTypes=[{name:"CLEAR SKY",cloud:.12,rain:0,fog:0,cover:0},{name:"CLOUDY",cloud:.76,rain:0,fog:.08,cover:.55},{name:"RAIN",cloud:1,rain:1,fog:.18,cover:.82},{name:"MIST",cloud:.62,rain:0,fog:.72,cover:.35}];
 let weatherIndex=0,weatherTimer=105,weatherBlend=0;
 const rainCount=260,rainPositions=new Float32Array(rainCount*3),rainGeo=new THREE.BufferGeometry();
@@ -55,6 +59,7 @@ const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xb8d5e8,siz
 
 const world=new THREE.Group();scene.add(world);
 function makeTexture(base,detail,mode="noise"){
+  if(QUALITY_LOW)return null;
   const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");g.fillStyle=base;g.fillRect(0,0,64,64);
   let seed=base.charCodeAt(1)||17;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
   if(mode==="brick"){for(let y=0;y<64;y+=16){g.fillStyle="#33251f";g.fillRect(0,y,64,2);const shift=(y/16)%2?0:16;for(let x=-16+shift;x<64;x+=32){g.fillRect(x,y,2,16);g.fillStyle=detail;g.globalAlpha=.28;g.fillRect(x+3,y+4,24,2);g.globalAlpha=1}}}
@@ -64,7 +69,7 @@ function makeTexture(base,detail,mode="noise"){
   else {for(let i=0;i<210;i++){g.fillStyle=rnd()>.5?detail:"#ffffff";g.globalAlpha=.08+rnd()*.18;g.fillRect(rnd()*64,rnd()*64,1+rnd()*2,1+rnd()*2)}g.globalAlpha=1}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapLinearFilter;t.generateMipmaps=true;return t;
 }
-const material=(base,detail,mode,extra={})=>new THREE.MeshStandardMaterial({map:makeTexture(base,detail,mode),roughness:mode==="glass"?.18:.94,...extra});
+const material=(base,detail,mode,extra={})=>new THREE.MeshStandardMaterial({...(QUALITY_LOW?{}:{map:makeTexture(base,detail,mode)}),roughness:mode==="glass"?.18:.94,...extra});
 const grassTop=material("#547f3d","#a3bd65"),grassSide=material("#76543a","#b1a16b");
 const woodSide=material("#795239","#d2a16a","wood"),woodEnd=material("#b58a5c","#68452c");
 const mats={
@@ -88,6 +93,7 @@ function loadRealMap(target,asset,slot="map",repeat=1){
   },undefined,()=>console.warn("Texture unavailable:",url));
 }
 function applyRealTexture(mat,asset,normal=false,repeat=1){
+  if(QUALITY_LOW)return;
   const targets=Array.isArray(mat)?mat:[mat];
   for(const target of targets){loadRealMap(target,asset,"map",repeat);if(normal)loadRealMap(target,asset,"normalMap",repeat)}
 }
