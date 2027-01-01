@@ -37,7 +37,72 @@ function updateEnemy(dt){
  if(will<=0)finish(false)
 }
 function project(x,y){const dx=x-player.x,dy=y-player.y,d=Math.hypot(dx,dy),a=norm(Math.atan2(dy,dx)-player.a);return{d,a,sx:innerWidth/2+(a/(FOV/2))*(innerWidth/2)}}
-function render(){const w=innerWidth,h=innerHeight,hor=h*.5;ctx.clearRect(0,0,w,h);const cg=ctx.createLinearGradient(0,0,0,hor);cg.addColorStop(0,"#07080a");cg.addColorStop(1,"#292923");ctx.fillStyle=cg;ctx.fillRect(0,0,w,hor);const fg=ctx.createLinearGradient(0,hor,0,h);fg.addColorStop(0,"#34332d");fg.addColorStop(1,"#08090a");ctx.fillStyle=fg;ctx.fillRect(0,hor,w,h-hor);const z=new Float32Array(Math.ceil(w/2));for(let x=0;x<w;x+=2){const a=player.a-FOV/2+x/w*FOV,rx=Math.cos(a),ry=Math.sin(a);let d=0;while(d<18&&!wall(player.x+rx*d,player.y+ry*d))d+=.035;const cd=d*Math.cos(a-player.a);z[x/2]=cd;const hh=Math.min(h*2,h/(cd*.88)),tx=(player.x+rx*d)%1,ty=(player.y+ry*d)%1,edge=Math.min(tx,1-tx,ty,1-ty),beam=light?Math.max(0,1-Math.abs(x/w-.5)*1.8):.3;let shade=clamp(1-cd/10,.07,.8)*(light?.8+.2*Math.sin(elapsed*17+x*.03):.3);if(edge<.035)shade*=.55;ctx.fillStyle="rgb(" + Math.floor(54*shade) + "," + Math.floor(57*shade) + "," + Math.floor(55*shade) + ")";ctx.fillRect(x,(h-hh)/2,2,hh);if(light){ctx.fillStyle="rgba(170,160,125,"+(beam*.035*shade)+")";ctx.fillRect(x,(h-hh)/2,2,hh)}}drawRecords(z,w,h);if(enemy.active)drawEnemy(z,w,h);if(hidden){ctx.fillStyle="rgba(0,0,0,.82)";ctx.fillRect(0,0,w,h);ctx.fillStyle="#aaa397";ctx.font="12px serif";ctx.textAlign="center";ctx.fillText("息を潜める",w/2,h*.8)}}
+function render(){
+ const w=innerWidth,h=innerHeight,hor=h*.5;
+ ctx.clearRect(0,0,w,h);
+ // Ceiling and tiled school corridor floor.
+ const cg=ctx.createLinearGradient(0,0,0,hor);cg.addColorStop(0,"#050609");cg.addColorStop(.72,"#17191a");cg.addColorStop(1,"#292923");ctx.fillStyle=cg;ctx.fillRect(0,0,w,hor);
+ const fg=ctx.createLinearGradient(0,hor,0,h);fg.addColorStop(0,"#34342f");fg.addColorStop(.35,"#242521");fg.addColorStop(1,"#08090a");ctx.fillStyle=fg;ctx.fillRect(0,hor,w,h-hor);
+ // Floor perspective seams converge at the corridor horizon.
+ ctx.save();ctx.lineWidth=1;ctx.strokeStyle="rgba(164,157,137,.13)";
+ for(let i=-9;i<=9;i++){ctx.beginPath();ctx.moveTo(w/2+i*8,hor+2);ctx.lineTo(w/2+i*w*.19,h);ctx.stroke()}
+ for(let i=1;i<=10;i++){const t=i/10,y=hor+(h-hor)*t*t;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ ctx.restore();
+ const z=new Float32Array(Math.ceil(w/2));
+ for(let x=0;x<w;x+=2){
+  const a=player.a-FOV/2+x/w*FOV,rx=Math.cos(a),ry=Math.sin(a);
+  let d=0,hitX=0,hitY=0,side=0;
+  while(d<18&&!wall(player.x+rx*d,player.y+ry*d)){d+=.025}
+  hitX=player.x+rx*d;hitY=player.y+ry*d;
+  const fx=hitX-Math.floor(hitX),fy=hitY-Math.floor(hitY);
+  side=Math.abs(rx)>Math.abs(ry)?0:1;
+  let tex=side===0?fy:fx;
+  const cd=d*Math.cos(a-player.a);z[x/2]=cd;
+  const hh=Math.min(h*2,h/(cd*.88)),top=(h-hh)/2;
+  const beam=light?Math.max(0,1-Math.abs(x/w-.5)*1.55):.12;
+  const distance=clamp(1-cd/12,.08,.92);
+  const flicker=light?(.91+.09*Math.sin(elapsed*19+x*.037)):1;
+  let shade=distance*(light?(.28+beam*.92):.22)*flicker;
+  if(side===1)shade*=.72;
+  const band=hitY%1;
+  // Painted upper wall, worn lower wall and a dark skirting strip.
+  const lower=band>.69;
+  const r=Math.floor((lower?64:83)*shade),g=Math.floor((lower?62:82)*shade),b=Math.floor((lower?54:76)*shade);
+  ctx.fillStyle="rgb("+r+","+g+","+b+")";ctx.fillRect(x,top,2,hh);
+  const seam=(Math.floor((side===0?hitX:hitY)*2)%2===0);
+  if(seam){ctx.fillStyle="rgba(8,9,9,"+(.12+(.18*(1-distance)))+")";ctx.fillRect(x,top+hh*.69,2,hh*.012)}
+  // Repeating classroom wall panels and faint plaster texture.
+  const panel=Math.floor((side===0?hitY:hitX)*2);
+  if(panel%3===0&&cd<8){
+   ctx.fillStyle="rgba(3,4,5,"+(.12*distance)+")";
+   ctx.fillRect(x,top+hh*.12,2,hh*.54);
+   ctx.fillStyle="rgba(170,163,143,"+(.08*shade)+")";
+   ctx.fillRect(x,top+hh*.12,1,hh*.54);
+  }
+  // Fluorescent ceiling fixtures appear as pale rectangles in the distance.
+  if(cd<7&&Math.abs(norm(a-player.a))<.23&&Math.floor(hitX+hitY)%4===0){
+   ctx.fillStyle="rgba(190,190,165,"+(shade*.055)+")";ctx.fillRect(x,top,2,hh*.08);
+  }
+  // A subtle beam bloom, strongest at the centre of the flashlight.
+  if(light&&beam>.2){ctx.fillStyle="rgba(205,194,155,"+(beam*.018*distance)+")";ctx.fillRect(x,top,2,hh)}
+ }
+ // Dust motes catch the flashlight close to the player.
+ if(light){
+  for(let i=0;i<24;i++){
+   const px=(Math.sin(i*91.7+elapsed*.23)*.5+.5)*w;
+   const py=(Math.sin(i*37.1+elapsed*.41)*.5+.5)*h;
+   const alpha=.08+.12*Math.sin(elapsed*2+i);
+   ctx.fillStyle="rgba(205,199,174,"+Math.max(0,alpha)+")";ctx.fillRect(px,py,1.2,1.2);
+  }
+ }
+ // Light falloff and peripheral darkness keep the playable view readable but tense.
+ const glow=ctx.createRadialGradient(w*.5,h*.51,Math.min(w,h)*.04,w*.5,h*.51,Math.max(w,h)*.68);
+ glow.addColorStop(0,light?"rgba(0,0,0,0)":"rgba(0,0,0,.42)");
+ glow.addColorStop(.48,"rgba(0,0,0,.12)");glow.addColorStop(1,"rgba(0,0,0,.78)");
+ ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+ drawRecords(z,w,h);if(enemy.active)drawEnemy(z,w,h);
+ if(hidden){ctx.fillStyle="rgba(0,0,0,.88)";ctx.fillRect(0,0,w,h);const g=ctx.createRadialGradient(w/2,h*.78,4,w/2,h*.78,h*.7);g.addColorStop(0,"rgba(40,34,28,.12)");g.addColorStop(1,"rgba(0,0,0,.8)");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.fillStyle="#aaa397";ctx.font="12px serif";ctx.textAlign="center";ctx.fillText("息を潜める",w/2,h*.8)}
+}
 function drawRecords(z,w,h){for(const r of records){if(r.got)continue;const p=project(r.x,r.y);if(Math.abs(p.a)>FOV*.65||p.d<.2)continue;const col=clamp(Math.floor(p.sx/2),0,z.length-1);if(p.d>z[col]+.2)continue;const size=Math.min(h*.5,h/(p.d*.9));ctx.fillStyle=light?"#b5a477":"#403d32";ctx.fillRect(p.sx-size*.12,h*.5-size*.1,size*.24,size*.55);ctx.fillStyle="#ded4ad";ctx.fillRect(p.sx-size*.06,h*.5-size*.02,size*.12,size*.05)}}
 function drawEnemy(z,w,h){
  const p=project(enemy.x,enemy.y);
