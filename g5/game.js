@@ -69,7 +69,7 @@ function makeTexture(base,detail,mode="noise"){
   else {for(let i=0;i<210;i++){g.fillStyle=rnd()>.5?detail:"#ffffff";g.globalAlpha=.08+rnd()*.18;g.fillRect(rnd()*64,rnd()*64,1+rnd()*2,1+rnd()*2)}g.globalAlpha=1}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapLinearFilter;t.generateMipmaps=true;return t;
 }
-const material=(base,detail,mode,extra={})=>new THREE.MeshStandardMaterial({...(QUALITY_LOW?{}:{map:makeTexture(base,detail,mode)}),roughness:mode==="glass"?.18:.94,...extra});
+const material=(base,detail,mode,extra={})=>new THREE.MeshStandardMaterial({color:QUALITY_LOW?base:0xffffff,...(QUALITY_LOW?{}:{map:makeTexture(base,detail,mode)}),roughness:mode==="glass"?.18:.94,...extra});
 const grassTop=material("#547f3d","#a3bd65"),grassSide=material("#76543a","#b1a16b");
 const woodSide=material("#795239","#d2a16a","wood"),woodEnd=material("#b58a5c","#68452c");
 const mats={
