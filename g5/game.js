@@ -6,9 +6,9 @@ const hint=document.querySelector("#hint"),toastEl=document.querySelector("#toas
 const clockEl=document.querySelector("#clock"),positionEl=document.querySelector("#position"),biomeEl=document.querySelector("#biome"),statusEl=document.querySelector("#world-status");
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b9c0);scene.fog=new THREE.Fog(0x91b9c0,35,105);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,180);camera.rotation.order="YXZ";
-const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.0));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,.75));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 scene.add(new THREE.HemisphereLight(0xcce7ee,0x4c5944,1.45));
-const sun=new THREE.DirectionalLight(0xffe6bb,2.15);sun.position.set(-28,42,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;sun.shadow.bias=-.00025;scene.add(sun);scene.add(sun.target);
+const sun=new THREE.DirectionalLight(0xffe6bb,2.15);sun.position.set(-28,42,18);sun.castShadow=false;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;sun.shadow.bias=-.00025;scene.add(sun);scene.add(sun.target);
 
 const skyUniforms={sunDirection:{value:new THREE.Vector3(0,1,0)},daylight:{value:1},weather:{value:0}};
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(160,20,12),new THREE.ShaderMaterial({
@@ -33,7 +33,7 @@ const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(1.75,24,16),new THREE.Mesh
 const moonDisc=new THREE.Mesh(new THREE.SphereGeometry(1.25,24,16),new THREE.MeshBasicMaterial({color:0xdde6f4}));
 skyObjects.add(sunDisc,moonDisc);
 const cloudShell=new THREE.Mesh(new THREE.SphereGeometry(150,24,14),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.68,depthWrite:false,side:THREE.BackSide}));
-cloudShell.renderOrder=2;scene.add(cloudShell);
+cloudShell.renderOrder=2;cloudShell.visible=false;scene.add(cloudShell);
 const starPositions=[];for(let i=0;i<240;i++){const y=Math.random()*2-1,a=Math.random()*Math.PI*2,r=Math.sqrt(1-y*y);starPositions.push(Math.cos(a)*r*145,y*145,Math.sin(a)*r*145)}
 const starGeo=new THREE.BufferGeometry();starGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPositions,3));
 const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xe4edff,size:.48,transparent:true,opacity:.0,depthWrite:false}));scene.add(stars);
@@ -278,6 +278,6 @@ function update(dt){
  positionEl.textContent=Math.round(player.x)+" / "+Math.round(player.z);if(frame++%20===0)updateBiome();
 }
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(playing&&!paused)update(dt);renderer.render(scene,camera)}
-window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.0))});
+window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,.75))});
 generate();buildHotbar();if(!loadWorld())generate();syncPlayerCamera();animate();setTimeout(()=>loading.classList.add("done"),550);
 window.addEventListener("beforeunload",()=>{if(dirty)saveWorld()});
