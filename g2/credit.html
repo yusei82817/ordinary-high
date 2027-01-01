@@ -150,6 +150,8 @@
       letter-spacing: 0.2em;
     }
 
+    .credit-copy{max-width:560px;margin:0 auto 22px;color:#b8b8b8;font-size:.95rem;line-height:2.1;letter-spacing:.08em}
+
     /* ===== 右下に表示される戻るボタン ===== */
     #home-btn {
       position: fixed;
@@ -211,10 +213,16 @@
   <div class="credits-wrapper">
     <div class="credits-content" id="credits">
       <!-- ここを自由に書き換えてください -->
-      <div class="credit-title">楽曲</div>
-
+      <div class="credit-title">RHYTHMOS VOLT AND STAR</div>
       <div class="credit-section">
-        <div class="role">音楽</div>
+        <div class="role">A RHYTHM EXPERIENCE</div>
+        <div class="name">雷光の軌跡、星々の記憶。</div>
+        <p class="credit-copy">ふたつのリズム。交差するふたつの軌跡。<br>この作品を遊んでくださり、ありがとうございます。</p>
+      </div>
+
+      <div class="credit-title">MUSIC</div>
+      <div class="credit-section">
+        <div class="role">MUSIC SOURCES</div>
         <div class="name">MusMus</div>
         <div class="name">甘茶の音楽工房</div>
         <div class="name">独り音</div>
@@ -224,16 +232,53 @@
         <div class="name">peritune</div>
       </div>
 
-      <div class="credit-title">企画</div>
-
+      <div class="credit-title">PRODUCTION</div>
       <div class="credit-section">
-        <div class="role">制作</div>
+        <div class="role">PROJECT / PRODUCTION</div>
         <div class="name">Noa Games</div>
         <div class="name">Nio Games</div>
         <div class="name">Rhythmos Studio</div>
       </div>
-      
-      <div class="credit-end">Thank you for visiting.</div>
+
+      <div class="credit-title">GAME DESIGN</div>
+      <div class="credit-section">
+        <div class="role">RHYTHM MODES</div>
+        <div class="name">VOLT</div>
+        <p class="credit-copy">雷光をイメージした、スピードと反応のリズム。</p>
+        <div class="name">STAR</div>
+        <p class="credit-copy">星々をイメージした、広がりと軌跡のリズム。</p>
+      </div>
+
+      <div class="credit-title">IN THE GAME</div>
+      <div class="credit-section">
+        <div class="role">A WORLD OF LIGHT</div>
+        <div class="name">OPENING</div>
+        <div class="name">MODE SELECT</div>
+        <div class="name">RHYTHM GAME</div>
+        <div class="name">RESULT</div>
+        <div class="name">CREDIT</div>
+      </div>
+
+      <div class="credit-title">SPECIAL THANKS</div>
+      <div class="credit-section">
+        <div class="role">TO EVERY PLAYER</div>
+        <div class="name">プレイしてくださった皆さま</div>
+        <div class="name">制作を支えてくださった皆さま</div>
+        <div class="name">音楽素材を公開してくださった皆さま</div>
+        <p class="credit-copy">作品を形にするための時間と、<br>そこに関わるすべての力に感謝します。</p>
+      </div>
+
+      <div class="credit-section">
+        <div class="role">ONE MORE THING</div>
+        <div class="name">音が止んでも、物語は続いていく。</div>
+        <p class="credit-copy">雷光の先にあるものを。<br>星の向こうにあるものを。<br>あなた自身のリズムで見つけてください。</p>
+      </div>
+
+      <div class="credit-end">Thank you for playing.</div>
+      <div class="credit-section">
+        <div class="role">RHYTHMOS STUDIO</div>
+        <div class="name">SEE YOU IN THE NEXT STORY.</div>
+      </div>
       <!-- ここまで -->
     </div>
   </div>
@@ -280,7 +325,7 @@
         const totalDistance = screenHeight + creditsHeight;
 
         // スクロール速度（ピクセル / 秒）
-        const speed = 70;
+        const speed = 34;
         const durationMs = (totalDistance / speed) * 1000;
 
         const animation = credits.animate(
