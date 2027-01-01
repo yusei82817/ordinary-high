@@ -8,7 +8,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b9c0);scene.f
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,180);camera.rotation.order="YXZ";
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 scene.add(new THREE.HemisphereLight(0xcce7ee,0x4c5944,1.45));
-const sun=new THREE.DirectionalLight(0xffe6bb,2.15);sun.position.set(-28,42,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;sun.shadow.bias=-.00025;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffe6bb,2.15);sun.position.set(-28,42,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;sun.shadow.bias=-.00025;scene.add(sun);scene.add(sun.target);
 
 const skyUniforms={sunDirection:{value:new THREE.Vector3(0,1,0)},daylight:{value:1},weather:{value:0}};
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(160,32,20),new THREE.ShaderMaterial({
@@ -191,7 +191,7 @@ function update(dt){
  sunDisc.position.copy(camera.position).addScaledVector(sunDir,124);
  sunDisc.visible=altitude>-.12;moonDisc.visible=altitude<.12;
  sunDisc.material.color.setRGB(1,1-.18*weather.cloud,1-.42*weather.cloud);
- sun.intensity=(.05+daylight*2.5)*(1-weather.cloud*.62);sun.position.set(player.x+sunDir.x*35,player.y+Math.max(4,sunDir.y*55),player.z+sunDir.z*35);
+ sun.intensity=(.05+daylight*2.5)*(1-weather.cloud*.62);sun.position.set(player.x+sunDir.x*35,player.y+Math.max(4,sunDir.y*55),player.z+sunDir.z*35);sun.target.position.set(player.x,player.y,player.z);
  sun.color.setHSL(.10+twilight*.04, .72, .72);
  const ambient=THREE.MathUtils.lerp(.16,1.35,daylight)*(1-weather.cloud*.3);scene.children.find(o=>o.isHemisphereLight).intensity=ambient;
  skyDome.position.copy(camera.position);cloudShell.position.copy(camera.position);stars.position.copy(camera.position);
