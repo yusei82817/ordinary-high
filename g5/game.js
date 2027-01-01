@@ -10,15 +10,38 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"h
 scene.add(new THREE.HemisphereLight(0xcce7ee,0x4c5944,1.45));
 const sun=new THREE.DirectionalLight(0xffe6bb,2.15);sun.position.set(-28,42,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;sun.shadow.bias=-.00025;scene.add(sun);
 const world=new THREE.Group();scene.add(world);
+function makeTexture(base,detail,mode="noise"){
+  const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");g.fillStyle=base;g.fillRect(0,0,64,64);
+  let seed=base.charCodeAt(1)||17;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  if(mode==="brick"){for(let y=0;y<64;y+=16){g.fillStyle="#33251f";g.fillRect(0,y,64,2);const shift=(y/16)%2?0:16;for(let x=-16+shift;x<64;x+=32){g.fillRect(x,y,2,16);g.fillStyle=detail;g.globalAlpha=.28;g.fillRect(x+3,y+4,24,2);g.globalAlpha=1}}}
+  else if(mode==="wood"){for(let i=0;i<12;i++){g.strokeStyle=detail;g.globalAlpha=.25+rnd()*.35;g.lineWidth=1+rnd()*2;g.beginPath();const x=rnd()*64;g.moveTo(x,0);g.bezierCurveTo(x-5,20,x+5,42,x,64);g.stroke()}g.globalAlpha=1}
+  else if(mode==="plank"){for(let y=0;y<64;y+=16){g.fillStyle=detail;g.globalAlpha=.65;g.fillRect(0,y,64,1);g.globalAlpha=1;g.fillStyle="#392719";g.fillRect(8+(y%32),y+7,2,2);g.fillRect(42-(y%16),y+7,2,2)}}
+  else if(mode==="leaves"){for(let i=0;i<85;i++){g.fillStyle=i%3?detail:"#a0b96b";g.globalAlpha=.25+rnd()*.55;g.beginPath();g.arc(rnd()*64,rnd()*64,1+rnd()*3,0,Math.PI*2);g.fill()}g.globalAlpha=1}
+  else {for(let i=0;i<210;i++){g.fillStyle=rnd()>.5?detail:"#ffffff";g.globalAlpha=.08+rnd()*.18;g.fillRect(rnd()*64,rnd()*64,1+rnd()*2,1+rnd()*2)}g.globalAlpha=1}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapLinearFilter;t.generateMipmaps=true;return t;
+}
+const material=(base,detail,mode,extra={})=>new THREE.MeshStandardMaterial({map:makeTexture(base,detail,mode),roughness:mode==="glass"?.18:.94,...extra});
+const grassTop=material("#547f3d","#a3bd65"),grassSide=material("#76543a","#b1a16b");
+const woodSide=material("#795239","#d2a16a","wood"),woodEnd=material("#b58a5c","#68452c");
 const mats={
-grass:new THREE.MeshStandardMaterial({color:0x668e51,roughness:1}),grass2:new THREE.MeshStandardMaterial({color:0x789b5b,roughness:1}),
-dirt:new THREE.MeshStandardMaterial({color:0x76543a,roughness:1}),stone:new THREE.MeshStandardMaterial({color:0x777f7a,roughness:1}),
-sand:new THREE.MeshStandardMaterial({color:0xc5ad79,roughness:1}),wood:new THREE.MeshStandardMaterial({color:0x795239,roughness:1}),
-leaves:new THREE.MeshStandardMaterial({color:0x3d704a,roughness:1}),leaves2:new THREE.MeshStandardMaterial({color:0x578552,roughness:1}),
-water:new THREE.MeshStandardMaterial({color:0x4b9eaa,roughness:.25,metalness:.08,transparent:true,opacity:.83}),
-brick:new THREE.MeshStandardMaterial({color:0xa85f4b,roughness:1}),glass:new THREE.MeshStandardMaterial({color:0x91c7c2,roughness:.2,metalness:.1})
+grass:[grassSide,grassSide,grassTop,material("#76543a","#a88a60"),grassSide,grassSide],
+dirt:material("#76543a","#c09a6a"),stone:material("#777e7b","#d1d4ca"),sand:material("#c8b27e","#f0dda9"),
+wood:[woodSide,woodSide,woodEnd,woodEnd,woodSide,woodSide],planks:material("#9b7048","#e0b77c","plank"),
+leaves:material("#386b43","#a4c36c","leaves",{roughness:1}),brick:material("#a45143","#e5a18a","brick"),
+glass:new THREE.MeshStandardMaterial({color:0x8cc9d0,roughness:.16,metalness:.05,transparent:true,opacity:.58}),
+water:new THREE.MeshStandardMaterial({color:0x4b9eaa,roughness:.22,metalness:.08,transparent:true,opacity:.78})
 };
-const blockTypes=[{id:"grass",name:"草ブロック",color:"#668e51"},{id:"dirt",name:"土",color:"#76543a"},{id:"stone",name:"石",color:"#777f7a"},{id:"wood",name:"木材",color:"#795239"},{id:"leaves",name:"葉",color:"#3d704a"},{id:"brick",name:"レンガ",color:"#a85f4b"}];
+const blockTypes=[
+{id:"grass",name:"草ブロック",color:"#547f3d",symbol:"G"},
+{id:"dirt",name:"土",color:"#76543a",symbol:"D"},
+{id:"stone",name:"岩石",color:"#777e7b",symbol:"S"},
+{id:"sand",name:"砂",color:"#c8b27e",symbol:"A"},
+{id:"wood",name:"原木",color:"#795239",symbol:"W"},
+{id:"planks",name:"木材",color:"#9b7048",symbol:"P"},
+{id:"leaves",name:"葉ブロック",color:"#386b43",symbol:"L"},
+{id:"brick",name:"レンガ",color:"#a45143",symbol:"B"},
+{id:"glass",name:"ガラス",color:"#8cc9d0",symbol:"V"}
+];
 const cubeGeo=new THREE.BoxGeometry(1,1,1),blocks=new Map(),blockMeshes=new Map(),decorations=[];
 let selected=0,playing=false,paused=true,worldSeed=Date.now()>>>0,worldTime=.28,toastTimer=0;
 const player={x:0,y:2.2,z:5,vx:0,vy:0,vz:0,yaw:0,pitch:0,onGround:false};
@@ -40,7 +63,7 @@ function updateBiome(){const d=Math.hypot(player.x,player.z);biomeEl.textContent
 let dirty=false;function saveWorld(){const data={seed:worldSeed,time:worldTime,blocks:[...blocks].map(([k,id])=>[k,id]),player:{x:player.x,y:player.y,z:player.z}};try{localStorage.setItem("open-frontier-save",JSON.stringify(data));dirty=false;notify("世界を保存しました")}catch(e){notify("保存に失敗しました")}}
 function loadWorld(){try{const data=JSON.parse(localStorage.getItem("open-frontier-save")||"null");if(!data||!Array.isArray(data.blocks))return false;generate(data.seed);for(const mesh of blockMeshes.values())world.remove(mesh);blocks.clear();blockMeshes.clear();for(const [k,id] of data.blocks){const [x,y,z]=k.split(",").map(Number);addBlock(x,y,z,id,false)}worldTime=data.time??.28;if(data.player)Object.assign(player,data.player);dirty=false;notify("保存した世界を読み込みました");return true}catch(e){return false}}
 function notify(message){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),1800)}
-function buildHotbar(){const bar=document.querySelector("#hotbar");bar.innerHTML="";blockTypes.forEach((b,i)=>{const el=document.createElement("button");el.className="slot"+(i===selected?" selected":"");el.innerHTML=`<span class="slot-number">${i+1}</span><span class="swatch" style="background:${b.color}"></span><span class="slot-name">${b.name}</span>`;el.addEventListener("click",()=>selectBlock(i));bar.append(el)})}
+function buildHotbar(){const bar=document.querySelector("#hotbar");bar.innerHTML="";blockTypes.forEach((b,i)=>{const el=document.createElement("button");el.className="slot"+(i===selected?" selected":"");el.title=`${i+1}: ${b.name}`;el.innerHTML=`<span class="slot-number">${i+1}</span><span class="swatch ${b.id}" style="--swatch:${b.color}">${b.symbol}</span><span class="slot-name">${b.name}</span>`;el.addEventListener("click",()=>selectBlock(i));bar.append(el)})}
 function selectBlock(i){selected=(i+blockTypes.length)%blockTypes.length;buildHotbar();notify("選択: "+blockTypes[selected].name)}
 function targetBlock(){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);return raycaster.intersectObjects([...blockMeshes.values()],false)[0]||null}
 function breakBlock(){const hit=targetBlock();if(!hit)return;const p=hit.object.userData;if(p.y===0){notify("地盤の最下層は壊せません");return}removeBlock(p.x,p.y,p.z)}
@@ -55,7 +78,7 @@ document.querySelector("#save-button").addEventListener("click",saveWorld);
 function pauseGame(){if(!playing)return;playing=false;paused=true;pausePanel.classList.remove("hidden");document.exitPointerLock?.();if(dirty)notify("未保存の変更があります")}
 document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement!==canvas&&playing){playing=false;paused=true;pausePanel.classList.remove("hidden")}});
 document.addEventListener("mousemove",e=>{if(document.pointerLockElement!==canvas||!playing)return;player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.002;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch))});
-document.addEventListener("keydown",e=>{keys.add(e.code);if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();if(e.code.startsWith("Digit")){const n=Number(e.code.slice(5));if(n>=1&&n<=6)selectBlock(n-1)}if(e.code==="Escape"&&playing)pauseGame();if(e.code==="Space"&&player.onGround&&playing)player.vy=7.2});
+document.addEventListener("keydown",e=>{keys.add(e.code);if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();if(e.code.startsWith("Digit")){const n=Number(e.code.slice(5));if(n>=1&&n<=9)selectBlock(n-1)}if(e.code==="Escape"&&playing)pauseGame();if(e.code==="Space"&&player.onGround&&playing)player.vy=7.2});
 document.addEventListener("keyup",e=>keys.delete(e.code));
 canvas.addEventListener("contextmenu",e=>e.preventDefault());canvas.addEventListener("mousedown",e=>{if(!playing){if(overlay.classList.contains("hidden")&&pausePanel.classList.contains("hidden"))lock();return}if(document.pointerLockElement!==canvas){lock();return}if(e.button===0)breakBlock();if(e.button===2)placeBlock()});
 document.querySelector("#resume-button").addEventListener("click",()=>{hint.textContent="探索中"});
