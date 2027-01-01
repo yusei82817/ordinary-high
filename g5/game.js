@@ -202,8 +202,30 @@ function boxHitsBlock(box,bx,by,bz){return box.maxX>bx-.5+EPS&&box.minX<bx+.5-EP
 function overlapsWorld(box){const x0=Math.floor(box.minX-.5),x1=Math.ceil(box.maxX+.5),y0=Math.floor(box.minY-.5),y1=Math.ceil(box.maxY+.5),z0=Math.floor(box.minZ-.5),z1=Math.ceil(box.maxZ+.5);for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)if(blocks.has(keyOf(x,y,z))&&boxHitsBlock(box,x,y,z))return true;return false}
 function placeBlock(){const hit=targetBlock();if(!hit)return;const normal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);const p=hit.object.userData.hitBlock,x=p.x+Math.round(normal.x),y=p.y+Math.round(normal.y),z=p.z+Math.round(normal.z);if(blocks.has(keyOf(x,y,z))){notify("そこには既にブロックがあります");return}if(overlapsWorld(playerBox(player.x,player.y,player.z))&&boxHitsBlock(playerBox(),x,y,z)){notify("プレイヤーと重なるため設置できません");return}if(boxHitsBlock(playerBox(),x,y,z)){notify("自分と重なる場所には置けません");return}addBlock(x,y,z,blockTypes[selected].id)}
 
-let lastPointerX=null,lastPointerY=null;
-function lock(){mouseLookActive=true;lastPointerX=lastPointerY=null;try{const result=canvas.requestPointerLock?.();if(result&&typeof result.catch==="function")result.catch(err=>{console.info("[OPEN FRONTIER] Pointer Lock unavailable; using mouse-look fallback.",err);mouseLookActive=true;});}catch(err){console.info("[OPEN FRONTIER] Pointer Lock unavailable; using mouse-look fallback.",err);mouseLookActive=true;}}
+let lastPointerX=null,lastPointerY=null,pointerLockPending=false;
+function resetPointerBaseline(){lastPointerX=null;lastPointerY=null}
+function lock(){
+ if(!playing||document.pointerLockElement===canvas||pointerLockPending)return;
+ resetPointerBaseline();
+ if(typeof canvas.requestPointerLock!=="function"){
+  mouseLookActive=true;
+  hint.textContent="マウス視点操作（簡易モード） / WASDで移動";
+  return;
+ }
+ pointerLockPending=true;
+ try{
+  const result=canvas.requestPointerLock();
+  if(result&&typeof result.then==="function")result.catch(error=>{
+   pointerLockPending=false;mouseLookActive=true;resetPointerBaseline();
+   console.warn("[OPEN FRONTIER] Pointer Lock request rejected:",error);
+   hint.textContent="マウス視点操作（簡易モード） / WASDで移動";
+  });
+ }catch(error){
+  pointerLockPending=false;mouseLookActive=true;resetPointerBaseline();
+  console.warn("[OPEN FRONTIER] Pointer Lock request failed:",error);
+  hint.textContent="マウス視点操作（簡易モード） / WASDで移動";
+ }
+}
 document.querySelector("#start-button").addEventListener("click",()=>{overlay.classList.add("hidden");playing=true;paused=false;lock();hint.textContent="WASDで移動 / 左クリックで破壊 / 右クリックで設置";if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()});
 document.querySelector("#resume-button").addEventListener("click",()=>{pausePanel.classList.add("hidden");playing=true;paused=false;lock()});
 document.querySelector("#menu-button").addEventListener("click",()=>pauseGame());
@@ -211,15 +233,49 @@ document.querySelector("#back-button").addEventListener("click",()=>{pausePanel.
 document.querySelector("#new-world-button").addEventListener("click",()=>{generate((Math.random()*0xffffffff)>>>0);pausePanel.classList.add("hidden");playing=true;paused=false;lock();notify("新しいフロンティアが誕生しました")});
 document.querySelector("#save-button").addEventListener("click",saveWorld);
 function pauseGame(){if(!playing)return;playing=false;paused=true;pausePanel.classList.remove("hidden");document.exitPointerLock?.();if(dirty)notify("未保存の変更があります")}
-document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement===canvas){mouseLookActive=true;hint.textContent="視点操作中 / WASDで移動";}else if(playing){mouseLookActive=true;hint.textContent="マウス視点操作（Pointer Lockなし） / WASDで移動";}});
-document.addEventListener("mousemove",e=>{if(!playing)return;if(document.pointerLockElement===canvas){player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.002;}else if(document.pointerLockElement===null&&document.hasFocus()&&mouseLookActive){if(lastPointerX!==null&&lastPointerY!==null){player.yaw-=(e.clientX-lastPointerX)*.004;player.pitch-=(e.clientY-lastPointerY)*.004;}lastPointerX=e.clientX;lastPointerY=e.clientY;}player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch))});
+document.addEventListener("pointerlockchange",()=>{
+ pointerLockPending=false;resetPointerBaseline();
+ if(document.pointerLockElement===canvas){
+  mouseLookActive=true;
+  hint.textContent="視点操作中 / WASDで移動";
+ }else if(playing&&!paused){
+  mouseLookActive=true;
+  hint.textContent="マウス視点操作（簡易モード） / WASDで移動";
+ }else mouseLookActive=false;
+});
+document.addEventListener("pointerlockerror",()=>{
+ pointerLockPending=false;mouseLookActive=playing&&!paused;resetPointerBaseline();
+ console.warn("[OPEN FRONTIER] Browser rejected Pointer Lock.");
+ if(mouseLookActive)hint.textContent="マウス視点操作（簡易モード） / WASDで移動";
+});
+document.addEventListener("mousemove",e=>{
+ if(!playing||paused)return;
+ if(document.pointerLockElement===canvas){
+  player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.002;
+ }else if(mouseLookActive){
+  if(lastPointerX!==null&&lastPointerY!==null){
+   player.yaw-=(e.clientX-lastPointerX)*.004;
+   player.pitch-=(e.clientY-lastPointerY)*.004;
+  }
+  lastPointerX=e.clientX;lastPointerY=e.clientY;
+ }
+ player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch));
+});
+canvas.addEventListener("mouseleave",resetPointerBaseline);
+canvas.addEventListener("mouseenter",resetPointerBaseline);
 const keyAliases={w:"KeyW",a:"KeyA",s:"KeyS",d:"KeyD",arrowup:"KeyW",arrowdown:"KeyS",arrowleft:"KeyA",arrowright:"KeyD"," ":"Space",shift:"ShiftLeft"};
 function eventKeyCodes(e){const codes=[];if(e.code)codes.push(e.code);const alias=keyAliases[String(e.key||"").toLowerCase()];if(alias)codes.push(alias);return [...new Set(codes)];}
 window.addEventListener("keydown",e=>{const codes=eventKeyCodes(e);if(codes.some(code=>["KeyW","KeyA","KeyS","KeyD","Space","ShiftLeft","ShiftRight","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(code)))e.preventDefault();for(const code of codes)keys.add(code);if(e.code&&e.code.startsWith("Digit")){const n=Number(e.code.slice(5));if(n>=1&&n<=9)selectBlock(n-1)}if(codes.includes("Escape")&&playing)pauseGame();if(codes.includes("Space")&&player.onGround&&playing){player.vy=7.2;player.onGround=false}},true);
 window.addEventListener("keyup",e=>{for(const code of eventKeyCodes(e))keys.delete(code);if(e.code)keys.delete(e.code)},true);
 window.addEventListener("blur",()=>keys.clear());
 document.addEventListener("visibilitychange",()=>{if(document.hidden)keys.clear()});
-canvas.addEventListener("contextmenu",e=>e.preventDefault());canvas.addEventListener("click",()=>{if(playing){mouseLookActive=true;lastPointerX=lastPointerY=null;if(document.pointerLockElement!==canvas)lock();}});canvas.addEventListener("mousedown",e=>{if(!playing)return;if(document.pointerLockElement!==canvas){mouseLookActive=true;lock();return}if(e.button===0)breakBlock();if(e.button===2)placeBlock()});
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
+canvas.addEventListener("mousedown",e=>{
+ if(!playing||paused)return;
+ if(document.pointerLockElement!==canvas){lock();return}
+ if(e.button===0)breakBlock();
+ if(e.button===2)placeBlock();
+});
 function moveAxis(axis,amount){
  if(Math.abs(amount)<1e-8)return;
  const steps=Math.max(1,Math.ceil(Math.abs(amount)/.18)),step=amount/steps;
@@ -284,7 +340,7 @@ function update(dt){
  const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60);clockEl.textContent=String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0");
  positionEl.textContent=Math.round(player.x)+" / "+Math.round(player.z);if(frame++%20===0)updateBiome();
 }
-let profileFrames=0,profileUpdateMs=0,profileRenderMs=0,diagnosticFrames=0,lastPerfNotice=0;
+let profileFrames=0,profileUpdateMs=0,profileRenderMs=0,lastPerfNotice=0;
 function sendPerformanceNotice(data){
  if(!("Notification" in window)||Notification.permission!=="granted")return;
  try{new Notification("OPEN FRONTIER | Performance",{body:data,tag:"open-frontier-performance",renotify:false})}catch(error){console.warn("[OPEN FRONTIER] Notification failed:",error)}
@@ -293,7 +349,6 @@ function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  const updateStart=performance.now();if(playing&&!paused)update(dt);const renderStart=performance.now();
  renderer.render(scene,camera);const end=performance.now();
- diagnosticFrames++;
  if(playing&&!paused){profileUpdateMs+=renderStart-updateStart;profileRenderMs+=end-renderStart;profileFrames++}
  if(playing&&!paused&&profileFrames>=120){
   const updateMs=+(profileUpdateMs/profileFrames).toFixed(2),renderMs=+(profileRenderMs/profileFrames).toFixed(2);
