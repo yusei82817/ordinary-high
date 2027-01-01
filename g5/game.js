@@ -1,6 +1,7 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
 const canvas=document.querySelector("#world"),root=document.querySelector("#game-root");
+console.log("[OPEN FRONTIER] game.js loaded");
 const overlay=document.querySelector("#overlay"),pausePanel=document.querySelector("#pause-panel"),loading=document.querySelector("#loading");
 const hint=document.querySelector("#hint"),toastEl=document.querySelector("#toast");
 const clockEl=document.querySelector("#clock"),positionEl=document.querySelector("#position"),biomeEl=document.querySelector("#biome"),statusEl=document.querySelector("#world-status");
@@ -283,12 +284,17 @@ function update(dt){
  const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60);clockEl.textContent=String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0");
  positionEl.textContent=Math.round(player.x)+" / "+Math.round(player.z);if(frame++%20===0)updateBiome();
 }
-let profileFrames=0,profileUpdateMs=0,profileRenderMs=0;
+let profileFrames=0,profileUpdateMs=0,profileRenderMs=0,diagnosticFrames=0;
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  const updateStart=performance.now();if(playing&&!paused)update(dt);const renderStart=performance.now();
  renderer.render(scene,camera);const end=performance.now();
- if(playing&&!paused){profileUpdateMs+=renderStart-updateStart;profileRenderMs+=end-renderStart;if(++profileFrames>=120){console.log("[OPEN FRONTIER] avg ms/frame",{update:+(profileUpdateMs/profileFrames).toFixed(2),render:+(profileRenderMs/profileFrames).toFixed(2)});profileFrames=0;profileUpdateMs=profileRenderMs=0}}
+ diagnosticFrames++;
+ if(playing&&!paused){profileUpdateMs+=renderStart-updateStart;profileRenderMs+=end-renderStart;profileFrames++}
+ if(diagnosticFrames%120===0){
+  console.log("[OPEN FRONTIER] heartbeat",{frames:diagnosticFrames,playing,paused});
+  if(profileFrames){console.log("[OPEN FRONTIER] avg ms/frame",{update:+(profileUpdateMs/profileFrames).toFixed(2),render:+(profileRenderMs/profileFrames).toFixed(2)});profileFrames=0;profileUpdateMs=profileRenderMs=0}
+ }
 }
 window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,.75))});
 generate();buildHotbar();if(!loadWorld())generate();syncPlayerCamera();animate();setTimeout(()=>loading.classList.add("done"),550);
