@@ -159,11 +159,11 @@ document.querySelector("#back-button").addEventListener("click",()=>{pausePanel.
 document.querySelector("#new-world-button").addEventListener("click",()=>{generate((Math.random()*0xffffffff)>>>0);pausePanel.classList.add("hidden");playing=true;paused=false;lock();notify("新しいフロンティアが誕生しました")});
 document.querySelector("#save-button").addEventListener("click",saveWorld);
 function pauseGame(){if(!playing)return;playing=false;paused=true;pausePanel.classList.remove("hidden");document.exitPointerLock?.();if(dirty)notify("未保存の変更があります")}
-document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement!==canvas&&playing){playing=false;paused=true;pausePanel.classList.remove("hidden")}});
+document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement!==canvas&&playing){hint.textContent="WASDで移動 / クリックで視点操作を再開";}});
 document.addEventListener("mousemove",e=>{if(document.pointerLockElement!==canvas||!playing)return;player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.002;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch))});
 document.addEventListener("keydown",e=>{keys.add(e.code);if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();if(e.code.startsWith("Digit")){const n=Number(e.code.slice(5));if(n>=1&&n<=9)selectBlock(n-1)}if(e.code==="Escape"&&playing)pauseGame();if(e.code==="Space"&&player.onGround&&playing){player.vy=7.2;player.onGround=false}});
 document.addEventListener("keyup",e=>keys.delete(e.code));
-canvas.addEventListener("contextmenu",e=>e.preventDefault());canvas.addEventListener("mousedown",e=>{if(!playing){if(overlay.classList.contains("hidden")&&pausePanel.classList.contains("hidden"))lock();return}if(document.pointerLockElement!==canvas){lock();return}if(e.button===0)breakBlock();if(e.button===2)placeBlock()});
+canvas.addEventListener("contextmenu",e=>e.preventDefault());canvas.addEventListener("mousedown",e=>{if(!playing)return;if(document.pointerLockElement!==canvas){lock();if(e.button!==0)return}if(e.button===0&&document.pointerLockElement===canvas)breakBlock();if(e.button===2&&document.pointerLockElement===canvas)placeBlock()});
 document.querySelector("#resume-button").addEventListener("click",()=>{hint.textContent="探索中"});
 function moveAxis(axis,amount){
  if(Math.abs(amount)<1e-8)return;
@@ -223,7 +223,7 @@ function update(dt){
  const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60);clockEl.textContent=String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0");
  positionEl.textContent=Math.round(player.x)+" / "+Math.round(player.z);if(frame++%20===0)updateBiome();
 }
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(playing&&document.pointerLockElement===canvas)update(dt);renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(playing&&!paused)update(dt);renderer.render(scene,camera)}
 window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
 generate();buildHotbar();if(!loadWorld())generate();syncPlayerCamera();animate();setTimeout(()=>loading.classList.add("done"),550);
 window.addEventListener("beforeunload",()=>{if(dirty)saveWorld()});
