@@ -288,7 +288,7 @@ function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  const updateStart=performance.now();if(playing&&!paused)update(dt);const renderStart=performance.now();
  renderer.render(scene,camera);const end=performance.now();
- if(playing&&!paused){profileUpdateMs+=renderStart-updateStart;profileRenderMs+=end-renderStart;if(++profileFrames>=120){console.info("[OPEN FRONTIER] avg ms/frame",{update:+(profileUpdateMs/profileFrames).toFixed(2),render:+(profileRenderMs/profileFrames).toFixed(2)});profileFrames=0;profileUpdateMs=profileRenderMs=0}}
+ if(playing&&!paused){profileUpdateMs+=renderStart-updateStart;profileRenderMs+=end-renderStart;if(++profileFrames>=120){console.warn("[OPEN FRONTIER] avg ms/frame",{update:+(profileUpdateMs/profileFrames).toFixed(2),render:+(profileRenderMs/profileFrames).toFixed(2)});profileFrames=0;profileUpdateMs=profileRenderMs=0}}
 }
 window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,.75))});
 generate();buildHotbar();if(!loadWorld())generate();syncPlayerCamera();animate();setTimeout(()=>loading.classList.add("done"),550);
