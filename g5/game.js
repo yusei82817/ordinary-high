@@ -119,11 +119,48 @@ const CHUNK_SIZE=8,chunkKey=(x,z)=>`${Math.floor(x/CHUNK_SIZE)},${Math.floor(z/C
 const chunkCoord=(x,z)=>[Math.floor(x/CHUNK_SIZE),Math.floor(z/CHUNK_SIZE)];
 const tempBlockMatrix=new THREE.Object3D();
 function rebuildChunk(cx,cz){
- const key=`${cx},${cz}`,old=chunkMeshes.get(key);if(old){for(const mesh of old){world.remove(mesh);mesh.dispose?.()}chunkMeshes.delete(key)}
- const grouped=new Map();
- for(const [pos,id] of blocks){const [x,y,z]=pos.split(",").map(Number);if(Math.floor(x/CHUNK_SIZE)!==cx||Math.floor(z/CHUNK_SIZE)!==cz)continue;let list=grouped.get(id);if(!list)grouped.set(id,list=[]);list.push({x,y,z})}
+ const key=`${cx},${cz}`,old=chunkMeshes.get(key);if(old){for(const mesh of old)world.remove(mesh);chunkMeshes.delete(key)}
+ const grouped=new Map(),faceDefs=[
+  {dx:1,dy:0,dz:0,group:0},{dx:-1,dy:0,dz:0,group:1},
+  {dx:0,dy:1,dz:0,group:2},{dx:0,dy:-1,dz:0,group:3},
+  {dx:0,dy:0,dz:1,group:4},{dx:0,dy:0,dz:-1,group:5}
+ ];
+ const minX=cx*CHUNK_SIZE,minZ=cz*CHUNK_SIZE;
+ for(let x=minX;x<minX+CHUNK_SIZE;x++)for(let z=minZ;z<minZ+CHUNK_SIZE;z++){
+  for(let y=-2;y<20;y++){
+   const id=blocks.get(keyOf(x,y,z));if(!id)continue;
+   let data=grouped.get(id);if(!data)grouped.set(id,data={positions:[],normals:[],uvs:[],indices:[],groups:[]});
+   for(const face of faceDefs){
+    if(blocks.has(keyOf(x+face.dx,y+face.dy,z+face.dz)))continue;
+    const sourceGroup=cubeGeo.groups[face.group],sourceIndex=cubeGeo.index;
+    const remap=new Map(),base=data.positions.length/3,indices=[];
+    for(let j=sourceGroup.start;j<sourceGroup.start+sourceGroup.count;j++){
+     const sourceVertex=sourceIndex.getX(j);let local=remap.get(sourceVertex);
+     if(local===undefined){
+      local=remap.size;remap.set(sourceVertex,local);
+      const p=cubeGeo.attributes.position,n=cubeGeo.attributes.normal,uv=cubeGeo.attributes.uv;
+      data.positions.push(p.getX(sourceVertex)+x,p.getY(sourceVertex)+y,p.getZ(sourceVertex)+z);
+      data.normals.push(n.getX(sourceVertex),n.getY(sourceVertex),n.getZ(sourceVertex));
+      data.uvs.push(uv.getX(sourceVertex),uv.getY(sourceVertex));
+     }
+     indices.push(base+local);
+    }
+    const groupStart=data.indices.length;data.indices.push(...indices);
+    data.groups.push({start:groupStart,count:indices.length,materialIndex:face.group});
+   }
+  }
+ }
  const meshes=[];
- for(const [id,coords] of grouped){const mesh=new THREE.InstancedMesh(cubeGeo,matFor(id),coords.length);mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);coords.forEach((p,i)=>{tempBlockMatrix.position.set(p.x,p.y,p.z);tempBlockMatrix.rotation.set(0,0,0);tempBlockMatrix.scale.set(1,1,1);tempBlockMatrix.updateMatrix();mesh.setMatrixAt(i,tempBlockMatrix.matrix)});mesh.instanceMatrix.needsUpdate=true;mesh.userData.blockCoords=coords;mesh.computeBoundingSphere();world.add(mesh);meshes.push(mesh)}
+ for(const [id,data] of grouped){
+  if(!data.indices.length)continue;
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(data.positions,3));
+  geometry.setAttribute("normal",new THREE.Float32BufferAttribute(data.normals,3));
+  geometry.setAttribute("uv",new THREE.Float32BufferAttribute(data.uvs,2));
+  geometry.setIndex(data.indices);for(const group of data.groups)geometry.addGroup(group.start,group.count,group.materialIndex);
+  geometry.computeBoundingSphere();
+  const mesh=new THREE.Mesh(geometry,matFor(id));mesh.userData.chunkGeometry=true;world.add(mesh);meshes.push(mesh);
+ }
  if(meshes.length)chunkMeshes.set(key,meshes);
 }
 function rebuildAllChunks(){for(const meshes of chunkMeshes.values())for(const mesh of meshes)world.remove(mesh);chunkMeshes.clear();const keys=new Set();for(const pos of blocks.keys()){const [x,,z]=pos.split(",").map(Number);keys.add(chunkKey(x,z))}for(const key of keys){const [cx,cz]=key.split(",").map(Number);rebuildChunk(cx,cz)}}
