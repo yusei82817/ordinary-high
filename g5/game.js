@@ -126,9 +126,9 @@ function rebuildChunk(cx,cz){
   {dx:0,dy:0,dz:1,group:4},{dx:0,dy:0,dz:-1,group:5}
  ];
  const minX=cx*CHUNK_SIZE,minZ=cz*CHUNK_SIZE;
- for(let x=minX;x<minX+CHUNK_SIZE;x++)for(let z=minZ;z<minZ+CHUNK_SIZE;z++){
-  for(let y=-2;y<20;y++){
-   const id=blocks.get(keyOf(x,y,z));if(!id)continue;
+ for(const [pos,id] of blocks){
+  const [x,y,z]=pos.split(",").map(Number);
+  if(Math.floor(x/CHUNK_SIZE)!==cx||Math.floor(z/CHUNK_SIZE)!==cz)continue;
    let data=grouped.get(id);if(!data)grouped.set(id,data={positions:[],normals:[],uvs:[],indices:[],groups:[]});
    for(const face of faceDefs){
     if(blocks.has(keyOf(x+face.dx,y+face.dy,z+face.dz)))continue;
