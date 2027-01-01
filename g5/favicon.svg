@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1">
+      <stop stop-color="#1b3440"/>
+      <stop offset="1" stop-color="#0b151d"/>
+    </linearGradient>
+    <linearGradient id="grass" x2="0" y2="1">
+      <stop stop-color="#b3e6b5"/>
+      <stop offset="1" stop-color="#4f9b7b"/>
+    </linearGradient>
+    <linearGradient id="stone" x2="1" y2="1">
+      <stop stop-color="#78949a"/>
+      <stop offset="1" stop-color="#344e59"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <circle cx="45" cy="19" r="8" fill="#e7bd78" opacity=".95"/>
+  <path d="M7 42 24 25l9 9 8-8 16 16v11H7Z" fill="#274d4c"/>
+  <path d="m12 39 13-13 13 13v13H12Z" fill="url(#stone)" stroke="#a9c7b8" stroke-width="1.2"/>
+  <path d="m25 26 13 13-13 6-13-6Z" fill="url(#grass)" stroke="#d5edc9" stroke-width="1.2"/>
+  <path d="m25 45 13-6v13l-13 6Z" fill="#426d63"/>
+  <path d="m12 39 13 6v13l-13-6Z" fill="#294c4b"/>
+  <path d="m25 26 13 13-13 6-13-6Z" fill="none" stroke="#d8f0cf" stroke-width="1.2"/>
+  <path d="M7 55h50" stroke="#7fc8a4" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+</svg>
