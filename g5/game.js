@@ -149,7 +149,6 @@ function rebuildChunk(cx,cz){
     data.groups.push({start:groupStart,count:indices.length,materialIndex:face.group});
    }
   }
- }
  const meshes=[];
  for(const [id,data] of grouped){
   if(!data.indices.length)continue;
@@ -159,7 +158,8 @@ function rebuildChunk(cx,cz){
   geometry.setAttribute("uv",new THREE.Float32BufferAttribute(data.uvs,2));
   geometry.setIndex(data.indices);for(const group of data.groups)geometry.addGroup(group.start,group.count,group.materialIndex);
   geometry.computeBoundingSphere();
-  const mesh=new THREE.Mesh(geometry,matFor(id));mesh.userData.chunkGeometry=true;world.add(mesh);meshes.push(mesh);
+  const material=matFor(id),materialSet=Array.isArray(material)?material:Array(6).fill(material);
+  const mesh=new THREE.Mesh(geometry,materialSet);mesh.userData.chunkGeometry=true;world.add(mesh);meshes.push(mesh);
  }
  if(meshes.length)chunkMeshes.set(key,meshes);
 }
