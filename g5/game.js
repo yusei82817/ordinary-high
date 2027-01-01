@@ -271,7 +271,7 @@ canvas.addEventListener("mouseleave",resetPointerBaseline);
 canvas.addEventListener("mouseenter",resetPointerBaseline);
 const keyAliases={w:"KeyW",a:"KeyA",s:"KeyS",d:"KeyD",arrowup:"KeyW",arrowdown:"KeyS",arrowleft:"KeyA",arrowright:"KeyD"," ":"Space",shift:"ShiftLeft"};
 function eventKeyCodes(e){const codes=[];if(e.code)codes.push(e.code);const alias=keyAliases[String(e.key||"").toLowerCase()];if(alias)codes.push(alias);return [...new Set(codes)];}
-window.addEventListener("keydown",e=>{const codes=eventKeyCodes(e);if(codes.some(code=>["KeyW","KeyA","KeyS","KeyD","Space","ShiftLeft","ShiftRight","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(code)))e.preventDefault();for(const code of codes)keys.add(code);if(e.code&&e.code.startsWith("Digit")){const n=Number(e.code.slice(5));if(n>=1&&n<=9)selectBlock(n-1)}if(codes.includes("Escape")&&playing)pauseGame();if(codes.includes("Space")&&player.onGround&&playing){player.vy=7.2;player.onGround=false}},true);
+window.addEventListener("keydown",e=>{const codes=eventKeyCodes(e);if(codes.some(code=>["KeyW","KeyA","KeyS","KeyD","Space","ShiftLeft","ShiftRight","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(code)))e.preventDefault();for(const code of codes)keys.add(code);if(playing&&!paused&&codes.some(code=>["KeyW","KeyA","KeyS","KeyD","Space","ShiftLeft","ShiftRight"].includes(code)))console.log("[OPEN FRONTIER] keydown",codes,"ground:",player.onGround,"velocityY:",player.vy);if(e.code&&e.code.startsWith("Digit")){const n=Number(e.code.slice(5));if(n>=1&&n<=9)selectBlock(n-1)}if(codes.includes("Escape")&&playing)pauseGame();if(codes.includes("Space")&&player.onGround&&playing){player.vy=7.2;player.onGround=false;console.log("[OPEN FRONTIER] jump triggered")}},true);
 window.addEventListener("keyup",e=>{for(const code of eventKeyCodes(e))keys.delete(code);if(e.code)keys.delete(e.code)},true);
 window.addEventListener("blur",()=>keys.clear());
 document.addEventListener("visibilitychange",()=>{if(document.hidden)keys.clear()});
@@ -355,7 +355,7 @@ function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  const updateStart=performance.now();if(playing&&!paused)update(dt);const renderStart=performance.now();
  renderer.render(scene,camera);const end=performance.now();
- if(playing&&!paused){profileUpdateMs+=renderStart-updateStart;profileRenderMs+=end-renderStart;profileFrames++}
+ if(playing&&!paused){profileUpdateMs+=renderStart-updateStart;profileRenderMs+=end-renderStart;profileFrames++;if(profileFrames===1)console.log("[OPEN FRONTIER] gameplay loop active",{player:{x:player.x,y:player.y,z:player.z},onGround:player.onGround,keys:[...keys]})}
  if(playing&&!paused&&profileFrames>=120){
   const updateMs=+(profileUpdateMs/profileFrames).toFixed(2),renderMs=+(profileRenderMs/profileFrames).toFixed(2);
   const message="Update "+updateMs+" ms/frame | Render "+renderMs+" ms/frame";
