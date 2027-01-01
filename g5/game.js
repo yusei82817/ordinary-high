@@ -42,7 +42,7 @@ function makeCloudFallback(){const cv=document.createElement("canvas");cv.width=
 const sunFallback=makeSunFallback(),cloudFallback=makeCloudFallback();
 sunDisc.material.map=sunFallback;sunDisc.material.needsUpdate=true;
 cloudShell.material.alphaMap=cloudFallback;cloudFallback.colorSpace=THREE.NoColorSpace;cloudFallback.wrapS=THREE.RepeatWrapping;cloudFallback.wrapT=THREE.ClampToEdgeWrapping;cloudFallback.needsUpdate=true;
-celestialLoader.load("https://commons.wikimedia.org/wiki/Special:Redirect/file/Solarsystemscope_texture_2k_sun.jpg",t=>{t.colorSpace=THREE.SRGBColorSpace;sunDisc.material.map=t;sunDisc.material.needsUpdate=true},undefined,()=>{});
+// Procedural sun material avoids Wikimedia redirect CORS failures.
 celestialLoader.load("https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg",t=>{t.colorSpace=THREE.SRGBColorSpace;moonDisc.material.map=t;moonDisc.material.needsUpdate=true},undefined,()=>{});
 celestialLoader.load("https://clouds.matteason.co.uk/images/2048x1024/clouds.jpg",t=>{t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;cloudShell.material.alphaMap=t;cloudShell.material.needsUpdate=true},undefined,()=>{});
 const weatherTypes=[{name:"CLEAR SKY",cloud:.12,rain:0,fog:0,cover:0},{name:"CLOUDY",cloud:.76,rain:0,fog:.08,cover:.55},{name:"RAIN",cloud:1,rain:1,fog:.18,cover:.82},{name:"MIST",cloud:.62,rain:0,fog:.72,cover:.35}];
@@ -100,8 +100,8 @@ applyRealTexture(mats.sand,"aerial_sand",false,1);
 applyRealTexture([mats.wood[0],mats.wood[1],mats.wood[4],mats.wood[5]],"bark_brown_01",false,1);
 applyRealTexture([mats.wood[2],mats.wood[3]],"wood_floor_deck",false,1);
 applyRealTexture(mats.planks,"wood_floor_deck",false,1);
-applyRealTexture(mats.leaves,"forest_leaves_02",false,1);
-applyRealTexture(mats.brick,"brick_wall_001",false,1);
+// Keep procedural leaf texture: remote asset URL is unavailable.
+// Keep procedural brick texture: remote asset URL is unavailable.
 
 const blockTypes=[
 {id:"grass",name:"草ブロック",color:"#547f3d",symbol:"G"},
@@ -124,7 +124,7 @@ function randomAt(x,z){let n=Math.sin(x*127.1+z*311.7+worldSeed*.00013)*43758.54
 function heightAt(x,z){const hills=Math.sin(x*.105+worldSeed*.001)*1.25+Math.cos(z*.13)*.9+Math.sin((x+z)*.055)*1.2;return Math.max(1,Math.floor(2.2+hills))}
 function addBlock(x,y,z,id,save=true){x=Math.round(x);y=Math.round(y);z=Math.round(z);const k=keyOf(x,y,z);if(blocks.has(k))return false;const mesh=new THREE.Mesh(cubeGeo,matFor(id));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData={x,y,z,id};world.add(mesh);blocks.set(k,id);blockMeshes.set(k,mesh);if(save)dirty=true;return true}
 function removeBlock(x,y,z){const k=keyOf(x,y,z),mesh=blockMeshes.get(k);if(!mesh)return false;world.remove(mesh);mesh.geometry.dispose();blocks.delete(k);blockMeshes.delete(k);dirty=true;return true}
-function syncPlayerCamera(){syncPlayerCamera();}
+function syncPlayerCamera(){camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,"YXZ");}
 function placePlayerSafely(preferredX=0,preferredZ=5){
  const candidates=[];for(let radius=0;radius<=10;radius++)for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!==radius)continue;candidates.push([Math.round(preferredX)+dx,Math.round(preferredZ)+dz])}
  for(const [x,z] of candidates){let top=null;for(const [key] of blocks){const [bx,by,bz]=key.split(",").map(Number);if(bx===x&&bz===z&&(top===null||by>top))top=by}if(top===null)continue;const eyeY=top+2.301;const box=playerBox(x,eyeY,z);if(!overlapsWorld(box)){player.x=x;player.z=z;player.y=eyeY;player.vx=player.vy=player.vz=0;player.onGround=true;syncPlayerCamera();return true}}
