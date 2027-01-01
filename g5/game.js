@@ -139,7 +139,12 @@ function buildHotbar(){const bar=document.querySelector("#hotbar");bar.innerHTML
 function selectBlock(i){selected=(i+blockTypes.length)%blockTypes.length;buildHotbar();notify("選択: "+blockTypes[selected].name)}
 function targetBlock(){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);return raycaster.intersectObjects([...blockMeshes.values()],false)[0]||null}
 function breakBlock(){const hit=targetBlock();if(!hit)return;const p=hit.object.userData;if(p.y===0){notify("地盤の最下層は壊せません");return}removeBlock(p.x,p.y,p.z)}
-function placeBlock(){const hit=targetBlock();if(!hit)return;const n=hit.face.normal,p=hit.object.userData,x=p.x+Math.round(n.x),y=p.y+Math.round(n.y),z=p.z+Math.round(n.z);if(Math.abs(x-player.x)<1&&Math.abs(z-player.z)<1&&Math.abs(y-(player.y-1))<2){notify("自分と重なる場所には置けません");return}if(!addBlock(x,y,z,blockTypes[selected].id))notify("そこには設置できません")}
+const PLAYER_HALF=.30,PLAYER_HEIGHT=1.8,EPS=.0001;
+function playerBox(x=player.x,y=player.y,z=player.z){return {minX:x-PLAYER_HALF,maxX:x+PLAYER_HALF,minY:y-PLAYER_HEIGHT,maxY:y,minZ:z-PLAYER_HALF,maxZ:z+PLAYER_HALF}}
+function boxHitsBlock(box,bx,by,bz){return box.maxX>bx-.5+EPS&&box.minX<bx+.5-EPS&&box.maxY>by-.5+EPS&&box.minY<by+.5-EPS&&box.maxZ>bz-.5+EPS&&box.minZ<bz+.5-EPS}
+function overlapsWorld(box){const x0=Math.floor(box.minX-.5),x1=Math.ceil(box.maxX+.5),y0=Math.floor(box.minY-.5),y1=Math.ceil(box.maxY+.5),z0=Math.floor(box.minZ-.5),z1=Math.ceil(box.maxZ+.5);for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)if(blocks.has(keyOf(x,y,z))&&boxHitsBlock(box,x,y,z))return true;return false}
+function placeBlock(){const hit=targetBlock();if(!hit)return;const normal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);const p=hit.object.userData,x=p.x+Math.round(normal.x),y=p.y+Math.round(normal.y),z=p.z+Math.round(normal.z);if(blocks.has(keyOf(x,y,z))){notify("そこには既にブロックがあります");return}if(overlapsWorld(playerBox(player.x,player.y,player.z))&&boxHitsBlock(playerBox(),x,y,z)){notify("プレイヤーと重なるため設置できません");return}if(boxHitsBlock(playerBox(),x,y,z)){notify("自分と重なる場所には置けません");return}addBlock(x,y,z,blockTypes[selected].id)}
+
 function lock(){canvas.requestPointerLock?.()}
 document.querySelector("#start-button").addEventListener("click",()=>{overlay.classList.add("hidden");playing=true;paused=false;lock();hint.textContent="WASDで移動 / 左クリックで破壊 / 右クリックで設置"});
 document.querySelector("#resume-button").addEventListener("click",()=>{pausePanel.classList.add("hidden");playing=true;paused=false;lock()});
@@ -150,10 +155,18 @@ document.querySelector("#save-button").addEventListener("click",saveWorld);
 function pauseGame(){if(!playing)return;playing=false;paused=true;pausePanel.classList.remove("hidden");document.exitPointerLock?.();if(dirty)notify("未保存の変更があります")}
 document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement!==canvas&&playing){playing=false;paused=true;pausePanel.classList.remove("hidden")}});
 document.addEventListener("mousemove",e=>{if(document.pointerLockElement!==canvas||!playing)return;player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.002;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch))});
-document.addEventListener("keydown",e=>{keys.add(e.code);if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();if(e.code.startsWith("Digit")){const n=Number(e.code.slice(5));if(n>=1&&n<=9)selectBlock(n-1)}if(e.code==="Escape"&&playing)pauseGame();if(e.code==="Space"&&player.onGround&&playing)player.vy=7.2});
+document.addEventListener("keydown",e=>{keys.add(e.code);if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();if(e.code.startsWith("Digit")){const n=Number(e.code.slice(5));if(n>=1&&n<=9)selectBlock(n-1)}if(e.code==="Escape"&&playing)pauseGame();if(e.code==="Space"&&player.onGround&&playing){player.vy=7.2;player.onGround=false}});
 document.addEventListener("keyup",e=>keys.delete(e.code));
 canvas.addEventListener("contextmenu",e=>e.preventDefault());canvas.addEventListener("mousedown",e=>{if(!playing){if(overlay.classList.contains("hidden")&&pausePanel.classList.contains("hidden"))lock();return}if(document.pointerLockElement!==canvas){lock();return}if(e.button===0)breakBlock();if(e.button===2)placeBlock()});
 document.querySelector("#resume-button").addEventListener("click",()=>{hint.textContent="探索中"});
+function moveAxis(axis,amount){
+ if(Math.abs(amount)<1e-8)return;
+ const steps=Math.max(1,Math.ceil(Math.abs(amount)/.18)),step=amount/steps;
+ for(let i=0;i<steps;i++){const nx=player.x+(axis==="x"?step:0),ny=player.y+(axis==="y"?step:0),nz=player.z+(axis==="z"?step:0);if(!overlapsWorld(playerBox(nx,ny,nz))){player[axis]=axis==="x"?nx:axis==="y"?ny:nz;continue}
+  if(axis==="y"){if(step<0)player.onGround=true;player.vy=0}
+  else if(axis==="x")player.vx=0;else player.vz=0;break;
+ }
+}
 function groundHeight(x,z){return heightAt(Math.round(x),Math.round(z))}
 const clock=new THREE.Clock();let frame=0;
 
@@ -173,11 +186,13 @@ function updateWeather(dt,daylight){
  const dot=document.querySelector(".sun-dot");if(dot){dot.style.background=target.rain?"#8ca8bb":target.cloud>.5?"#a7b3ba":"#f1c879";dot.style.boxShadow=target.rain?"none":"0 0 12px currentColor"}
 }
 function update(dt){
- const forward=(keys.has("KeyW")?1:0)-(keys.has("KeyS")?1:0),side=(keys.has("KeyD")?1:0)-(keys.has("KeyA")?1:0),speed=keys.has("ShiftLeft")?8.2:5.2;
- const sin=Math.sin(player.yaw),cos=Math.cos(player.yaw),tx=(-sin*forward+cos*side)*speed,tz=(-cos*forward-sin*side)*speed;
- player.vx=THREE.MathUtils.damp(player.vx,tx,12,dt);player.vz=THREE.MathUtils.damp(player.vz,tz,12,dt);player.x+=player.vx*dt;player.z+=player.vz*dt;
- player.x=THREE.MathUtils.clamp(player.x,-15,15);player.z=THREE.MathUtils.clamp(player.z,-15,15);player.vy-=19*dt;player.y+=player.vy*dt;
- const floor=groundHeight(player.x,player.z)+1.82;if(player.y<floor){player.y=floor;player.vy=0;player.onGround=true}else player.onGround=false;
+ const forward=(keys.has("KeyW")?1:0)-(keys.has("KeyS")?1:0),side=(keys.has("KeyD")?1:0)-(keys.has("KeyA")?1:0),speed=keys.has("ShiftLeft")?7.2:4.6;
+ const sin=Math.sin(player.yaw),cos=Math.cos(player.yaw),length=Math.hypot(forward,side)||1,tx=(-sin*forward+cos*side)/length*speed,tz=(-cos*forward-sin*side)/length*speed;
+ player.vx=THREE.MathUtils.damp(player.vx,tx,14,dt);player.vz=THREE.MathUtils.damp(player.vz,tz,14,dt);
+ player.onGround=false;moveAxis("x",player.vx*dt);moveAxis("z",player.vz*dt);
+ player.vy=Math.max(player.vy-20*dt,-28);moveAxis("y",player.vy*dt);
+ if(player.onGround&&player.vy<0)player.vy=0;
+ player.x=THREE.MathUtils.clamp(player.x,-14.65,14.65);player.z=THREE.MathUtils.clamp(player.z,-14.65,14.65);
  camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,"YXZ");
  worldTime=(worldTime+dt*.0022)%1;
  const hour=worldTime*24,solarAngle=worldTime*Math.PI*2-Math.PI/2;
