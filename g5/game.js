@@ -6,12 +6,12 @@ const hint=document.querySelector("#hint"),toastEl=document.querySelector("#toas
 const clockEl=document.querySelector("#clock"),positionEl=document.querySelector("#position"),biomeEl=document.querySelector("#biome"),statusEl=document.querySelector("#world-status");
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b9c0);scene.fog=new THREE.Fog(0x91b9c0,35,105);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,180);camera.rotation.order="YXZ";
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.0));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 scene.add(new THREE.HemisphereLight(0xcce7ee,0x4c5944,1.45));
 const sun=new THREE.DirectionalLight(0xffe6bb,2.15);sun.position.set(-28,42,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;sun.shadow.bias=-.00025;scene.add(sun);scene.add(sun.target);
 
 const skyUniforms={sunDirection:{value:new THREE.Vector3(0,1,0)},daylight:{value:1},weather:{value:0}};
-const skyDome=new THREE.Mesh(new THREE.SphereGeometry(160,32,20),new THREE.ShaderMaterial({
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(160,20,12),new THREE.ShaderMaterial({
   side:THREE.BackSide,depthWrite:false,uniforms:skyUniforms,
   vertexShader:`varying vec3 vDirection;void main(){vDirection=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
   fragmentShader:`varying vec3 vDirection;uniform vec3 sunDirection;uniform float daylight;uniform float weather;
@@ -32,7 +32,7 @@ const celestialLoader=new THREE.TextureLoader();celestialLoader.setCrossOrigin("
 const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(1.75,24,16),new THREE.MeshBasicMaterial({color:0xffedc2}));
 const moonDisc=new THREE.Mesh(new THREE.SphereGeometry(1.25,24,16),new THREE.MeshBasicMaterial({color:0xdde6f4}));
 skyObjects.add(sunDisc,moonDisc);
-const cloudShell=new THREE.Mesh(new THREE.SphereGeometry(150,40,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.68,depthWrite:false,side:THREE.BackSide}));
+const cloudShell=new THREE.Mesh(new THREE.SphereGeometry(150,24,14),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.68,depthWrite:false,side:THREE.BackSide}));
 cloudShell.renderOrder=2;scene.add(cloudShell);
 const starPositions=[];for(let i=0;i<240;i++){const y=Math.random()*2-1,a=Math.random()*Math.PI*2,r=Math.sqrt(1-y*y);starPositions.push(Math.cos(a)*r*145,y*145,Math.sin(a)*r*145)}
 const starGeo=new THREE.BufferGeometry();starGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPositions,3));
@@ -122,7 +122,7 @@ const matFor=id=>mats[id]||mats.grass;
 const keyOf=(x,y,z)=>`${x},${y},${z}`;
 function randomAt(x,z){let n=Math.sin(x*127.1+z*311.7+worldSeed*.00013)*43758.5453;return n-Math.floor(n)}
 function heightAt(x,z){const hills=Math.sin(x*.105+worldSeed*.001)*1.25+Math.cos(z*.13)*.9+Math.sin((x+z)*.055)*1.2;return Math.max(1,Math.floor(2.2+hills))}
-function addBlock(x,y,z,id,save=true){x=Math.round(x);y=Math.round(y);z=Math.round(z);const k=keyOf(x,y,z);if(blocks.has(k))return false;const mesh=new THREE.Mesh(cubeGeo,matFor(id));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData={x,y,z,id};world.add(mesh);blocks.set(k,id);blockMeshes.set(k,mesh);if(save)dirty=true;return true}
+function addBlock(x,y,z,id,save=true){x=Math.round(x);y=Math.round(y);z=Math.round(z);const k=keyOf(x,y,z);if(blocks.has(k))return false;const mesh=new THREE.Mesh(cubeGeo,matFor(id));mesh.position.set(x,y,z);mesh.castShadow=false;mesh.receiveShadow=false;mesh.userData={x,y,z,id};world.add(mesh);blocks.set(k,id);blockMeshes.set(k,mesh);if(save)dirty=true;return true}
 function removeBlock(x,y,z){const k=keyOf(x,y,z),mesh=blockMeshes.get(k);if(!mesh)return false;world.remove(mesh);mesh.geometry.dispose();blocks.delete(k);blockMeshes.delete(k);dirty=true;return true}
 function syncPlayerCamera(){camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,"YXZ");}
 function placePlayerSafely(preferredX=0,preferredZ=5){
@@ -131,7 +131,7 @@ function placePlayerSafely(preferredX=0,preferredZ=5){
  player.x=0;player.z=0;player.y=12;player.vx=player.vy=player.vz=0;player.onGround=false;syncPlayerCamera();return false;
 }
 function makeTree(x,z){const y=heightAt(x,z);for(let i=1;i<=3;i++)addBlock(x,y+i,z,"wood",false);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=3;dy<=5;dy++){if(Math.abs(dx)+Math.abs(dz)+(dy===5?1:0)<=4&&randomAt(x+dx*3+dy,z+dz)>.12)addBlock(x+dx,y+dy,z+dz,randomAt(x+dx,z+dz)>.5?"leaves":"leaves",false)}}
-function makeRock(x,z){const y=heightAt(x,z);const geo=new THREE.DodecahedronGeometry(.65+randomAt(x,z)*.45,0),mesh=new THREE.Mesh(geo,mats.stone);mesh.position.set(x,y+.15,z);mesh.scale.y=.72;mesh.castShadow=true;mesh.receiveShadow=true;world.add(mesh);decorations.push(mesh)}
+function makeRock(x,z){const y=heightAt(x,z);const geo=new THREE.DodecahedronGeometry(.65+randomAt(x,z)*.45,0),mesh=new THREE.Mesh(geo,mats.stone);mesh.position.set(x,y+.15,z);mesh.scale.y=.72;mesh.castShadow=false;mesh.receiveShadow=false;world.add(mesh);decorations.push(mesh)}
 function generate(seed=worldSeed){worldSeed=seed;for(const m of blockMeshes.values()){world.remove(m);m.geometry.dispose()}blocks.clear();blockMeshes.clear();for(const d of decorations)world.remove(d);decorations.length=0;
 for(let x=-15;x<=15;x++)for(let z=-15;z<=15;z++){const h=heightAt(x,z),edge=Math.hypot(x,z);for(let y=0;y<h;y++){let id=y===h-1?(edge>20?"sand":(randomAt(x,z)>.91?"grass2":"grass")):(y<h-3?"stone":"dirt");addBlock(x,y,z,id,false)}}
 for(let x=-13;x<=13;x++)for(let z=-13;z<=13;z++){const r=randomAt(x*2.2,z*1.8);if(Math.hypot(x,z)>4&&r>.986)makeTree(x,z);else if(r>.977&&Math.hypot(x,z)>5)makeRock(x,z)}
