@@ -24,7 +24,17 @@ GitHub Pages などで `g5/index.html` を開きます。Three.js は jsDelivr C
 - localStorage によるワールド保存
 - タイトル・ポーズ画面、操作HUD
 
+## テクスチャ素材・ライセンス
+- テクスチャ提供元: [Poly Haven](https://polyhaven.com/)
+- ライセンス: CC0
+- 使用素材: Aerial Grass Rock / Brown Mud / Aerial Rocks 02 / Aerial Sand / Bark Brown 01 / Wood Floor Deck / Forest Leaves 02 / Brick Wall 001
+- 実行時に Poly Haven の配信サーバーから1K JPGを読み込みます。初回はインターネット接続が必要です。
+
 ## 描画・ブロック仕様
+- Poly Haven の CC0 写真ベースPBRテクスチャを採用（1K JPG）
+- 草・泥・岩・砂・樹皮・木材・葉・レンガの実写系テクスチャ
+- 一部素材に法線マップを適用
+- テクスチャ読み込み失敗時はCanvasTextureのフォールバックを使用
 - CanvasTexture による軽量なプロシージャルテクスチャ
 - 草ブロックは上面と側面・底面で材質を分離
 - 原木は側面の樹皮と上下の木口を分離
