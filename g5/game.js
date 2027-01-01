@@ -232,18 +232,24 @@ const clock=new THREE.Clock();let frame=0;
 
 function smooth(a,b,x){const t=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
 function setWeather(index){weatherIndex=index;weatherTimer=100+Math.random()*100;notify("天候: "+weatherTypes[index].name)}
+let displayedWeatherIndex=-1;
 function updateWeather(dt,daylight){
  weatherTimer-=dt;if(weatherTimer<=0){let next=weatherIndex;while(next===weatherIndex)next=Math.floor(Math.random()*weatherTypes.length);setWeather(next)}
  const target=weatherTypes[weatherIndex];weatherBlend=THREE.MathUtils.damp(weatherBlend,target.cloud,1.1,dt);
- cloudShell.material.opacity=THREE.MathUtils.damp(cloudShell.material.opacity,.12+target.cloud*.68,1.2,dt);
  rain.material.opacity=THREE.MathUtils.damp(rain.material.opacity,target.rain*.62,1.6,dt);
- const p=rainGeo.attributes.position.array;
- for(let i=0;i<rainCount;i++){const k=i*3;p[k]+=dt*1.8;p[k+1]-=dt*(target.rain?15:0);p[k+2]+=dt*.8;if(p[k+1]<0){p[k]=(Math.random()-.5)*34;p[k+1]=18+Math.random()*3;p[k+2]=(Math.random()-.5)*34}}
- rainGeo.attributes.position.needsUpdate=true;rain.position.set(player.x,0,player.z);
+ if(target.rain){
+  const p=rainGeo.attributes.position.array;
+  for(let i=0;i<rainCount;i++){const k=i*3;p[k]+=dt*1.8;p[k+1]-=dt*15;p[k+2]+=dt*.8;if(p[k+1]<0){p[k]=(Math.random()-.5)*34;p[k+1]=18+Math.random()*3;p[k+2]=(Math.random()-.5)*34}}
+  rainGeo.attributes.position.needsUpdate=true;
+ }
+ rain.position.set(player.x,0,player.z);
  const fog=target.fog;scene.fog.near=THREE.MathUtils.lerp(daylight<.2?16:32,9,fog);scene.fog.far=THREE.MathUtils.lerp(daylight<.2?58:112,28,fog);
- const skyWeather=THREE.MathUtils.damp(skyUniforms.weather.value,target.cloud*.72+fog*.28,1,dt);skyUniforms.weather.value=skyWeather;
- const label=document.querySelector("#weather-label");if(label)label.textContent=target.name;
- const dot=document.querySelector(".sun-dot");if(dot){dot.style.background=target.rain?"#8ca8bb":target.cloud>.5?"#a7b3ba":"#f1c879";dot.style.boxShadow=target.rain?"none":"0 0 12px currentColor"}
+ skyUniforms.weather.value=THREE.MathUtils.damp(skyUniforms.weather.value,target.cloud*.72+fog*.28,1,dt);
+ if(displayedWeatherIndex!==weatherIndex){
+  displayedWeatherIndex=weatherIndex;
+  const label=document.querySelector("#weather-label");if(label)label.textContent=target.name;
+  const dot=document.querySelector(".sun-dot");if(dot){dot.style.background=target.rain?"#8ca8bb":target.cloud>.5?"#a7b3ba":"#f1c879";dot.style.boxShadow=target.rain?"none":"0 0 12px currentColor"}
+ }
 }
 function update(dt){
  const forward=(keys.has("KeyW")?1:0)-(keys.has("KeyS")?1:0),side=(keys.has("KeyD")?1:0)-(keys.has("KeyA")?1:0),speed=(keys.has("ShiftLeft")||keys.has("ShiftRight"))?7.2:4.6;
@@ -277,7 +283,13 @@ function update(dt){
  const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60);clockEl.textContent=String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0");
  positionEl.textContent=Math.round(player.x)+" / "+Math.round(player.z);if(frame++%20===0)updateBiome();
 }
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(playing&&!paused)update(dt);renderer.render(scene,camera)}
+let profileFrames=0,profileUpdateMs=0,profileRenderMs=0;
+function animate(){
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ const updateStart=performance.now();if(playing&&!paused)update(dt);const renderStart=performance.now();
+ renderer.render(scene,camera);const end=performance.now();
+ if(playing&&!paused){profileUpdateMs+=renderStart-updateStart;profileRenderMs+=end-renderStart;if(++profileFrames>=120){console.info("[OPEN FRONTIER] avg ms/frame",{update:+(profileUpdateMs/profileFrames).toFixed(2),render:+(profileRenderMs/profileFrames).toFixed(2)});profileFrames=0;profileUpdateMs=profileRenderMs=0}}
+}
 window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,.75))});
 generate();buildHotbar();if(!loadWorld())generate();syncPlayerCamera();animate();setTimeout(()=>loading.classList.add("done"),550);
 window.addEventListener("beforeunload",()=>{if(dirty)saveWorld()});
