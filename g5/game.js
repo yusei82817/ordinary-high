@@ -204,7 +204,7 @@ function placeBlock(){const hit=targetBlock();if(!hit)return;const normal=hit.fa
 
 let lastPointerX=null,lastPointerY=null;
 function lock(){mouseLookActive=true;lastPointerX=lastPointerY=null;try{const result=canvas.requestPointerLock?.();if(result&&typeof result.catch==="function")result.catch(err=>{console.info("[OPEN FRONTIER] Pointer Lock unavailable; using mouse-look fallback.",err);mouseLookActive=true;});}catch(err){console.info("[OPEN FRONTIER] Pointer Lock unavailable; using mouse-look fallback.",err);mouseLookActive=true;}}
-document.querySelector("#start-button").addEventListener("click",()=>{overlay.classList.add("hidden");playing=true;paused=false;lock();hint.textContent="WASDで移動 / 左クリックで破壊 / 右クリックで設置"});
+document.querySelector("#start-button").addEventListener("click",()=>{overlay.classList.add("hidden");playing=true;paused=false;lock();hint.textContent="WASDで移動 / 左クリックで破壊 / 右クリックで設置";if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()});
 document.querySelector("#resume-button").addEventListener("click",()=>{pausePanel.classList.add("hidden");playing=true;paused=false;lock()});
 document.querySelector("#menu-button").addEventListener("click",()=>pauseGame());
 document.querySelector("#back-button").addEventListener("click",()=>{pausePanel.classList.add("hidden");overlay.classList.remove("hidden");playing=false;paused=true;document.exitPointerLock?.()});
@@ -284,16 +284,23 @@ function update(dt){
  const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60);clockEl.textContent=String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0");
  positionEl.textContent=Math.round(player.x)+" / "+Math.round(player.z);if(frame++%20===0)updateBiome();
 }
-let profileFrames=0,profileUpdateMs=0,profileRenderMs=0,diagnosticFrames=0;
+let profileFrames=0,profileUpdateMs=0,profileRenderMs=0,diagnosticFrames=0,lastPerfNotice=0;
+function sendPerformanceNotice(data){
+ if(!("Notification" in window)||Notification.permission!=="granted")return;
+ try{new Notification("OPEN FRONTIER | Performance",{body:data,tag:"open-frontier-performance",renotify:false})}catch(error){console.warn("[OPEN FRONTIER] Notification failed:",error)}
+}
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  const updateStart=performance.now();if(playing&&!paused)update(dt);const renderStart=performance.now();
  renderer.render(scene,camera);const end=performance.now();
  diagnosticFrames++;
  if(playing&&!paused){profileUpdateMs+=renderStart-updateStart;profileRenderMs+=end-renderStart;profileFrames++}
- if(diagnosticFrames%120===0){
-  console.log("[OPEN FRONTIER] heartbeat",{frames:diagnosticFrames,playing,paused});
-  if(profileFrames){console.log("[OPEN FRONTIER] avg ms/frame",{update:+(profileUpdateMs/profileFrames).toFixed(2),render:+(profileRenderMs/profileFrames).toFixed(2)});profileFrames=0;profileUpdateMs=profileRenderMs=0}
+ if(playing&&!paused&&profileFrames>=120){
+  const updateMs=+(profileUpdateMs/profileFrames).toFixed(2),renderMs=+(profileRenderMs/profileFrames).toFixed(2);
+  const message="Update "+updateMs+" ms/frame | Render "+renderMs+" ms/frame";
+  console.log("[OPEN FRONTIER] avg ms/frame",{update:updateMs,render:renderMs});
+  if(performance.now()-lastPerfNotice>8000){sendPerformanceNotice(message);lastPerfNotice=performance.now()}
+  profileFrames=0;profileUpdateMs=profileRenderMs=0;
  }
 }
 window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,.75))});
