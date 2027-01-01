@@ -135,6 +135,10 @@ button{font:inherit}
 .result-score{margin:7vh auto 4vh;text-align:center;font:clamp(48px,10vw,92px) Georgia,serif;color:#e8f5ff;text-shadow:0 0 30px #528ac6}
 .result-label{text-align:center;color:#aabbd3;letter-spacing:.3em}
 .result-actions{display:flex;justify-content:center;margin-top:34px}
+.select-credit{display:flex;justify-content:center;margin:34px auto 4px}
+.select-credit a{display:inline-block;min-width:150px;text-align:center;text-decoration:none;border:1px solid rgba(173,207,245,.28);background:rgba(10,19,41,.55);color:#aebfd8;padding:10px 22px;font-size:11px;letter-spacing:.2em;transition:.2s}
+.select-credit a:hover{color:#f2f8ff;border-color:rgba(190,220,255,.7);background:rgba(63,112,170,.2)}
+.select-credit a:focus-visible{outline:2px solid #b8e6ff;outline-offset:4px}
 @media(max-width:700px){.select-layout{grid-template-columns:1fr}.screen-head{align-items:flex-start;flex-direction:column}.mode-card strong{font-size:18px}.game-hud{gap:12px}.game-hud strong{font-size:19px}}
 
 </style>
@@ -179,6 +183,7 @@ button{font:inherit}
       <div class="select-actions"><button class="ui-button" id="demoStart" type="button">開発用デモを開始</button></div>
     </section>
   </div>
+  <div class="select-credit"><a href="./credit.html">CREDIT</a></div>
 </section>
 <section class="screen" id="gameScreen" aria-label="Game">
   <div class="game-top"><button class="ui-button" id="quitGame" type="button">SELECTへ戻る</button><div class="game-hud"><div>SCORE<strong id="score">000000</strong></div><div>COMBO<strong id="combo">0</strong></div><div>TIME<strong id="timeLeft">30</strong></div></div></div>
