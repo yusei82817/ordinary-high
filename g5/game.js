@@ -42,9 +42,9 @@ function makeCloudFallback(){const cv=document.createElement("canvas");cv.width=
 const sunFallback=makeSunFallback(),cloudFallback=makeCloudFallback();
 sunDisc.material.map=sunFallback;sunDisc.material.needsUpdate=true;
 cloudShell.material.alphaMap=cloudFallback;cloudFallback.colorSpace=THREE.NoColorSpace;cloudFallback.wrapS=THREE.RepeatWrapping;cloudFallback.wrapT=THREE.ClampToEdgeWrapping;cloudFallback.needsUpdate=true;
-celestialLoader.load("https://upload.wikimedia.org/wikipedia/commons/8/8f/Solarsystemscope_texture_2k_sun.jpg",t=>{t.colorSpace=THREE.SRGBColorSpace;sunDisc.material.map=t;sunDisc.material.needsUpdate=true},undefined,()=>{});
+celestialLoader.load("https://commons.wikimedia.org/wiki/Special:Redirect/file/Solarsystemscope_texture_2k_sun.jpg",t=>{t.colorSpace=THREE.SRGBColorSpace;sunDisc.material.map=t;sunDisc.material.needsUpdate=true},undefined,()=>{});
 celestialLoader.load("https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg",t=>{t.colorSpace=THREE.SRGBColorSpace;moonDisc.material.map=t;moonDisc.material.needsUpdate=true},undefined,()=>{});
-celestialLoader.load("https://clouds.matteason.co.uk/images/2048x1024/clouds-alpha.png",t=>{t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;cloudShell.material.alphaMap=t;cloudShell.material.needsUpdate=true},undefined,()=>{});
+celestialLoader.load("https://clouds.matteason.co.uk/images/2048x1024/clouds.jpg",t=>{t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;cloudShell.material.alphaMap=t;cloudShell.material.needsUpdate=true},undefined,()=>{});
 const weatherTypes=[{name:"CLEAR SKY",cloud:.12,rain:0,fog:0,cover:0},{name:"CLOUDY",cloud:.76,rain:0,fog:.08,cover:.55},{name:"RAIN",cloud:1,rain:1,fog:.18,cover:.82},{name:"MIST",cloud:.62,rain:0,fog:.72,cover:.35}];
 let weatherIndex=0,weatherTimer=105,weatherBlend=0;
 const rainCount=260,rainPositions=new Float32Array(rainCount*3),rainGeo=new THREE.BufferGeometry();
@@ -191,7 +191,7 @@ function update(dt){
  sunDisc.position.copy(camera.position).addScaledVector(sunDir,124);
  sunDisc.visible=altitude>-.12;moonDisc.visible=altitude<.12;
  sunDisc.material.color.setRGB(1,1-.18*weather.cloud,1-.42*weather.cloud);
- sun.intensity=(.05+daylight*2.5)*(1-weather.cloud*.62);sun.position.copy(new THREE.Vector3(-sunDir.x*35,Math.max(4,sunDir.y*55),-sunDir.z*35));
+ sun.intensity=(.05+daylight*2.5)*(1-weather.cloud*.62);sun.position.set(player.x+sunDir.x*35,player.y+Math.max(4,sunDir.y*55),player.z+sunDir.z*35);
  sun.color.setHSL(.10+twilight*.04, .72, .72);
  const ambient=THREE.MathUtils.lerp(.16,1.35,daylight)*(1-weather.cloud*.3);scene.children.find(o=>o.isHemisphereLight).intensity=ambient;
  skyDome.position.copy(camera.position);cloudShell.position.copy(camera.position);stars.position.copy(camera.position);
