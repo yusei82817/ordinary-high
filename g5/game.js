@@ -114,7 +114,20 @@ const blockTypes=[
 {id:"brick",name:"レンガ",color:"#a45143",symbol:"B"},
 {id:"glass",name:"ガラス",color:"#8cc9d0",symbol:"V"}
 ];
-const cubeGeo=new THREE.BoxGeometry(1,1,1),blocks=new Map(),blockMeshes=new Map(),decorations=[];
+const cubeGeo=new THREE.BoxGeometry(1,1,1),blocks=new Map(),chunkMeshes=new Map(),decorations=[];
+const CHUNK_SIZE=8,chunkKey=(x,z)=>`${Math.floor(x/CHUNK_SIZE)},${Math.floor(z/CHUNK_SIZE)}`;
+const chunkCoord=(x,z)=>[Math.floor(x/CHUNK_SIZE),Math.floor(z/CHUNK_SIZE)];
+const tempBlockMatrix=new THREE.Object3D();
+function rebuildChunk(cx,cz){
+ const key=`${cx},${cz}`,old=chunkMeshes.get(key);if(old){for(const mesh of old){world.remove(mesh);mesh.dispose?.()}chunkMeshes.delete(key)}
+ const grouped=new Map();
+ for(const [pos,id] of blocks){const [x,y,z]=pos.split(",").map(Number);if(Math.floor(x/CHUNK_SIZE)!==cx||Math.floor(z/CHUNK_SIZE)!==cz)continue;let list=grouped.get(id);if(!list)grouped.set(id,list=[]);list.push({x,y,z})}
+ const meshes=[];
+ for(const [id,coords] of grouped){const mesh=new THREE.InstancedMesh(cubeGeo,matFor(id),coords.length);mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);coords.forEach((p,i)=>{tempBlockMatrix.position.set(p.x,p.y,p.z);tempBlockMatrix.rotation.set(0,0,0);tempBlockMatrix.scale.set(1,1,1);tempBlockMatrix.updateMatrix();mesh.setMatrixAt(i,tempBlockMatrix.matrix)});mesh.instanceMatrix.needsUpdate=true;mesh.userData.blockCoords=coords;mesh.computeBoundingSphere();world.add(mesh);meshes.push(mesh)}
+ if(meshes.length)chunkMeshes.set(key,meshes);
+}
+function rebuildAllChunks(){for(const meshes of chunkMeshes.values())for(const mesh of meshes)world.remove(mesh);chunkMeshes.clear();const keys=new Set();for(const pos of blocks.keys()){const [x,,z]=pos.split(",").map(Number);keys.add(chunkKey(x,z))}for(const key of keys){const [cx,cz]=key.split(",").map(Number);rebuildChunk(cx,cz)}}
+function clearChunks(){for(const meshes of chunkMeshes.values())for(const mesh of meshes)world.remove(mesh);chunkMeshes.clear()}
 let selected=0,playing=false,paused=true,worldSeed=Date.now()>>>0,worldTime=.28,toastTimer=0;
 const player={x:0,y:2.2,z:5,vx:0,vy:0,vz:0,yaw:0,pitch:0,onGround:false};
 const keys=new Set(),raycaster=new THREE.Raycaster();let mouseLookActive=false;raycaster.far=7;
@@ -122,8 +135,8 @@ const matFor=id=>mats[id]||mats.grass;
 const keyOf=(x,y,z)=>`${x},${y},${z}`;
 function randomAt(x,z){let n=Math.sin(x*127.1+z*311.7+worldSeed*.00013)*43758.5453;return n-Math.floor(n)}
 function heightAt(x,z){const hills=Math.sin(x*.105+worldSeed*.001)*1.25+Math.cos(z*.13)*.9+Math.sin((x+z)*.055)*1.2;return Math.max(1,Math.floor(2.2+hills))}
-function addBlock(x,y,z,id,save=true){x=Math.round(x);y=Math.round(y);z=Math.round(z);const k=keyOf(x,y,z);if(blocks.has(k))return false;const mesh=new THREE.Mesh(cubeGeo,matFor(id));mesh.position.set(x,y,z);mesh.castShadow=false;mesh.receiveShadow=false;mesh.userData={x,y,z,id};world.add(mesh);blocks.set(k,id);blockMeshes.set(k,mesh);if(save)dirty=true;return true}
-function removeBlock(x,y,z){const k=keyOf(x,y,z),mesh=blockMeshes.get(k);if(!mesh)return false;world.remove(mesh);mesh.geometry.dispose();blocks.delete(k);blockMeshes.delete(k);dirty=true;return true}
+function addBlock(x,y,z,id,save=true){x=Math.round(x);y=Math.round(y);z=Math.round(z);const k=keyOf(x,y,z);if(blocks.has(k))return false;blocks.set(k,id);if(save){dirty=true;const [cx,cz]=chunkCoord(x,z);rebuildChunk(cx,cz)}return true}
+function removeBlock(x,y,z){const k=keyOf(x,y,z);if(!blocks.has(k))return false;blocks.delete(k);dirty=true;const [cx,cz]=chunkCoord(x,z);rebuildChunk(cx,cz);return true}
 function syncPlayerCamera(){camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,"YXZ");}
 function placePlayerSafely(preferredX=0,preferredZ=5){
  const candidates=[];for(let radius=0;radius<=10;radius++)for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!==radius)continue;candidates.push([Math.round(preferredX)+dx,Math.round(preferredZ)+dz])}
@@ -132,24 +145,24 @@ function placePlayerSafely(preferredX=0,preferredZ=5){
 }
 function makeTree(x,z){const y=heightAt(x,z);for(let i=1;i<=3;i++)addBlock(x,y+i,z,"wood",false);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=3;dy<=5;dy++){if(Math.abs(dx)+Math.abs(dz)+(dy===5?1:0)<=4&&randomAt(x+dx*3+dy,z+dz)>.12)addBlock(x+dx,y+dy,z+dz,randomAt(x+dx,z+dz)>.5?"leaves":"leaves",false)}}
 function makeRock(x,z){const y=heightAt(x,z);const geo=new THREE.DodecahedronGeometry(.65+randomAt(x,z)*.45,0),mesh=new THREE.Mesh(geo,mats.stone);mesh.position.set(x,y+.15,z);mesh.scale.y=.72;mesh.castShadow=false;mesh.receiveShadow=false;world.add(mesh);decorations.push(mesh)}
-function generate(seed=worldSeed){worldSeed=seed;for(const m of blockMeshes.values()){world.remove(m);m.geometry.dispose()}blocks.clear();blockMeshes.clear();for(const d of decorations)world.remove(d);decorations.length=0;
+function generate(seed=worldSeed){worldSeed=seed;clearChunks();blocks.clear();for(const d of decorations)world.remove(d);decorations.length=0;
 for(let x=-15;x<=15;x++)for(let z=-15;z<=15;z++){const h=heightAt(x,z),edge=Math.hypot(x,z);for(let y=0;y<h;y++){let id=y===h-1?(edge>20?"sand":(randomAt(x,z)>.91?"grass2":"grass")):(y<h-3?"stone":"dirt");addBlock(x,y,z,id,false)}}
 for(let x=-13;x<=13;x++)for(let z=-13;z<=13;z++){const r=randomAt(x*2.2,z*1.8);if(Math.hypot(x,z)>4&&r>.986)makeTree(x,z);else if(r>.977&&Math.hypot(x,z)>5)makeRock(x,z)}
 const lakeX=13,lakeZ=-12,lakeLevel=Math.max(1.15,heightAt(lakeX,lakeZ)-.42);const waterGeo=new THREE.PlaneGeometry(10,7);const lake=new THREE.Mesh(waterGeo,mats.water);lake.rotation.x=-Math.PI/2;lake.position.set(lakeX,lakeLevel,lakeZ);world.add(lake);decorations.push(lake);
-player.x=0;player.z=5;placePlayerSafely(0,5);player.vx=player.vy=player.vz=0;player.onGround=true;dirty=true;statusEl.textContent="WORLD READY";updateBiome()}
+rebuildAllChunks();player.x=0;player.z=5;placePlayerSafely(0,5);player.vx=player.vy=player.vz=0;player.onGround=true;dirty=true;statusEl.textContent="WORLD READY";updateBiome()}
 function updateBiome(){const d=Math.hypot(player.x,player.z);biomeEl.textContent=d>20?"HIGHLANDS":d>13?"DRYLAND":"MEADOW"}
 let dirty=false;function saveWorld(){const data={seed:worldSeed,time:worldTime,blocks:[...blocks].map(([k,id])=>[k,id]),player:{x:player.x,y:player.y,z:player.z}};try{localStorage.setItem("open-frontier-save",JSON.stringify(data));dirty=false;notify("世界を保存しました")}catch(e){notify("保存に失敗しました")}}
-function loadWorld(){try{const data=JSON.parse(localStorage.getItem("open-frontier-save")||"null");if(!data||!Array.isArray(data.blocks))return false;generate(data.seed);for(const mesh of blockMeshes.values())world.remove(mesh);blocks.clear();blockMeshes.clear();for(const [k,id] of data.blocks){const [x,y,z]=k.split(",").map(Number);addBlock(x,y,z,id,false)}worldTime=data.time??.28;if(data.player){Object.assign(player,data.player);if(overlapsWorld(playerBox()))placePlayerSafely(player.x,player.z);else syncPlayerCamera()}else placePlayerSafely(0,5);dirty=false;notify("保存した世界を読み込みました");return true}catch(e){return false}}
+function loadWorld(){try{const data=JSON.parse(localStorage.getItem("open-frontier-save")||"null");if(!data||!Array.isArray(data.blocks))return false;generate(data.seed);clearChunks();blocks.clear();for(const [k,id] of data.blocks){const [x,y,z]=k.split(",").map(Number);blocks.set(k,id)}rebuildAllChunks();worldTime=data.time??.28;if(data.player){Object.assign(player,data.player);if(overlapsWorld(playerBox()))placePlayerSafely(player.x,player.z);else syncPlayerCamera()}else placePlayerSafely(0,5);dirty=false;notify("保存した世界を読み込みました");return true}catch(e){return false}}
 function notify(message){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),1800)}
 function buildHotbar(){const bar=document.querySelector("#hotbar");bar.innerHTML="";blockTypes.forEach((b,i)=>{const el=document.createElement("button");el.className="slot"+(i===selected?" selected":"");el.title=`${i+1}: ${b.name}`;el.innerHTML=`<span class="slot-number">${i+1}</span><span class="swatch ${b.id}" style="--swatch:${b.color}">${b.symbol}</span><span class="slot-name">${b.name}</span>`;el.addEventListener("click",()=>selectBlock(i));bar.append(el)})}
 function selectBlock(i){selected=(i+blockTypes.length)%blockTypes.length;buildHotbar();notify("選択: "+blockTypes[selected].name)}
-function targetBlock(){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);return raycaster.intersectObjects([...blockMeshes.values()],false)[0]||null}
-function breakBlock(){const hit=targetBlock();if(!hit)return;const p=hit.object.userData;if(p.y===0){notify("地盤の最下層は壊せません");return}removeBlock(p.x,p.y,p.z)}
+function targetBlock(){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const meshes=[];for(const chunk of chunkMeshes.values())meshes.push(...chunk);const hit=raycaster.intersectObjects(meshes,false)[0];if(!hit||hit.instanceId===undefined)return null;const p=hit.object.userData.blockCoords[hit.instanceId];if(!p)return null;hit.object.userData.hitBlock=p;return hit}
+function breakBlock(){const hit=targetBlock();if(!hit)return;const p=hit.object.userData.hitBlock;if(p.y===0){notify("地盤の最下層は壊せません");return}removeBlock(p.x,p.y,p.z)}
 const PLAYER_HALF=.30,PLAYER_HEIGHT=1.8,EPS=.0001;
 function playerBox(x=player.x,y=player.y,z=player.z){return {minX:x-PLAYER_HALF,maxX:x+PLAYER_HALF,minY:y-PLAYER_HEIGHT,maxY:y,minZ:z-PLAYER_HALF,maxZ:z+PLAYER_HALF}}
 function boxHitsBlock(box,bx,by,bz){return box.maxX>bx-.5+EPS&&box.minX<bx+.5-EPS&&box.maxY>by-.5+EPS&&box.minY<by+.5-EPS&&box.maxZ>bz-.5+EPS&&box.minZ<bz+.5-EPS}
 function overlapsWorld(box){const x0=Math.floor(box.minX-.5),x1=Math.ceil(box.maxX+.5),y0=Math.floor(box.minY-.5),y1=Math.ceil(box.maxY+.5),z0=Math.floor(box.minZ-.5),z1=Math.ceil(box.maxZ+.5);for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)if(blocks.has(keyOf(x,y,z))&&boxHitsBlock(box,x,y,z))return true;return false}
-function placeBlock(){const hit=targetBlock();if(!hit)return;const normal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);const p=hit.object.userData,x=p.x+Math.round(normal.x),y=p.y+Math.round(normal.y),z=p.z+Math.round(normal.z);if(blocks.has(keyOf(x,y,z))){notify("そこには既にブロックがあります");return}if(overlapsWorld(playerBox(player.x,player.y,player.z))&&boxHitsBlock(playerBox(),x,y,z)){notify("プレイヤーと重なるため設置できません");return}if(boxHitsBlock(playerBox(),x,y,z)){notify("自分と重なる場所には置けません");return}addBlock(x,y,z,blockTypes[selected].id)}
+function placeBlock(){const hit=targetBlock();if(!hit)return;const normal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);const p=hit.object.userData.hitBlock,x=p.x+Math.round(normal.x),y=p.y+Math.round(normal.y),z=p.z+Math.round(normal.z);if(blocks.has(keyOf(x,y,z))){notify("そこには既にブロックがあります");return}if(overlapsWorld(playerBox(player.x,player.y,player.z))&&boxHitsBlock(playerBox(),x,y,z)){notify("プレイヤーと重なるため設置できません");return}if(boxHitsBlock(playerBox(),x,y,z)){notify("自分と重なる場所には置けません");return}addBlock(x,y,z,blockTypes[selected].id)}
 
 let lastPointerX=null,lastPointerY=null;
 function lock(){mouseLookActive=true;lastPointerX=lastPointerY=null;try{const result=canvas.requestPointerLock?.();if(result&&typeof result.catch==="function")result.catch(err=>{console.info("[OPEN FRONTIER] Pointer Lock unavailable; using mouse-look fallback.",err);mouseLookActive=true;});}catch(err){console.info("[OPEN FRONTIER] Pointer Lock unavailable; using mouse-look fallback.",err);mouseLookActive=true;}}
@@ -228,6 +241,6 @@ function update(dt){
  positionEl.textContent=Math.round(player.x)+" / "+Math.round(player.z);if(frame++%20===0)updateBiome();
 }
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(playing&&!paused)update(dt);renderer.render(scene,camera)}
-window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.0))});
 generate();buildHotbar();if(!loadWorld())generate();syncPlayerCamera();animate();setTimeout(()=>loading.classList.add("done"),550);
 window.addEventListener("beforeunload",()=>{if(dirty)saveWorld()});
