@@ -58,6 +58,9 @@ button{font:inherit}
 .final-title{display:block;text-align:left;padding:clamp(24px,4vw,64px);background:#f5f2eb url("./ののか_OP.png") center center/cover no-repeat;color:#111}
 .final-title .brand,.final-title .tag,.final-title .line,.final-title .note{display:none}
 .final-message{position:absolute;top:clamp(24px,4vw,64px);left:clamp(24px,4vw,64px);max-width:min(680px,78vw);margin:0;color:#080808;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:clamp(18px,2.5vw,30px);font-weight:500;line-height:2;letter-spacing:.12em;white-space:pre-line;text-shadow:0 1px 1px rgba(255,255,255,.28)}
+.final-continue{position:absolute;left:50%;bottom:clamp(28px,5vh,56px);transform:translateX(-50%);min-width:210px;padding:15px 24px;border:1px solid rgba(20,25,30,.65);background:rgba(245,242,235,.78);color:#111;font-size:11px;letter-spacing:.2em;cursor:pointer;backdrop-filter:blur(5px);transition:background .2s,border-color .2s}
+.final-continue:hover{background:rgba(255,255,255,.94);border-color:#000}
+.final-continue:focus-visible{outline:2px solid #111;outline-offset:5px}
 .stage.finished .sequence,.stage.finished .header{opacity:0;visibility:hidden}
 .monologue{position:absolute;z-index:5;left:50%;bottom:clamp(100px,17vh,160px);width:min(780px,86vw);transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .65s ease}
 .monologue.visible{opacity:1}
@@ -164,7 +167,7 @@ button{font:inherit}
 <p class="kicker">A TALE WRITTEN IN LIGHT</p><h1 class="title">Volt &amp; Star</h1><div class="rule"></div><p class="subtitle">雷光の軌跡、星々の記憶。</p>
 </section>
 <section class="final-title" id="finalTitle" aria-live="polite"><p class="final-message">雷光。あてるならばあの男を。
-……星。あてるならばあの女を。</p></section>
+……星。あてるならばあの女を。</p><button class="final-continue" id="finalContinue" type="button">物語を始める</button></section>
 <section class="monologue" id="monologue" aria-live="polite" aria-atomic="true"><p class="chapter" id="chapter"></p><p class="line" id="monologueLine"></p></section>
 <div class="controls" id="controls"><button class="start-button" id="start" type="button">BEGIN THE STORY</button><button class="skip-button" id="skip" type="button">SKIP INTRO</button><button class="sound-button" id="sound" type="button" aria-pressed="true">SOUND ON</button></div>
 <p class="hint" id="hint">音声が再生されます。音量にご注意ください。</p>
@@ -225,9 +228,10 @@ const narration=[
 ];
 function resize(){const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*d);canvas.height=Math.floor(innerHeight*d);ctx.setTransform(d,0,0,d,0,0);stars=Array.from({length:Math.min(220,Math.floor(innerWidth*innerHeight/6500))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.35+.2,a:Math.random()*.65+.15,s:Math.random()*.45+.08,p:Math.random()*6.28}))}
 function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const s of stars){s.p+=.018;const a=s.a*(.7+.3*Math.sin(s.p));ctx.fillStyle='rgba(210,231,255,'+a+')';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();if(running)s.y-=s.s*.12;if(s.y<0)s.y=innerHeight}raf=requestAnimationFrame(draw)}
-function finish(){if(!running&&stage.classList.contains('finished'))return;running=false;clearInterval(introTimer);monologue.classList.remove('visible');audio.pause();stage.classList.add('finished');finalTitle.classList.add('show');hint.textContent='';controls.style.opacity='0';controls.style.pointerEvents='none';setTimeout(()=>showScreen('selectScreen'),900);}
+function finish(){if(!running&&stage.classList.contains('finished'))return;running=false;clearInterval(introTimer);monologue.classList.remove('visible');audio.pause();stage.classList.add('finished');finalTitle.classList.add('show');hint.textContent='';controls.style.opacity='0';controls.style.pointerEvents='none';}
 function updateMonologue(){const elapsed=performance.now()-introStartedAt;let active=narration[0];for(const item of narration){if(elapsed>=item[0])active=item;else break}const index=narration.indexOf(active);if(monologue.dataset.index!==String(index)){monologue.dataset.index=String(index);monologue.classList.remove('visible');setTimeout(()=>{chapter.textContent=active[1];monologueLine.textContent=active[2];monologue.classList.add('visible')},220)}if(elapsed>=180000){clearInterval(introTimer);finish()}}
 async function begin(){if(running)return;running=true;gate.classList.add('leaving');stage.classList.add('started');start.textContent='PLAYING';hint.textContent='';audio.volume=muted?0:.72;introStartedAt=performance.now();updateMonologue();introTimer=setInterval(updateMonologue,150);try{await audio.play()}catch(e){hint.textContent='音声を再生できませんでした。ブラウザの設定をご確認ください。'}}
+document.getElementById('finalContinue').addEventListener('click',()=>showScreen('selectScreen'));
 gateLaunch.addEventListener('click',begin);start.addEventListener('click',begin);skip.addEventListener('click',()=>{if(!running){stage.classList.add('started')}audio.pause();finish()});
 sound.addEventListener('click',()=>{muted=!muted;audio.muted=muted;sound.textContent=muted?'SOUND OFF':'SOUND ON';sound.setAttribute('aria-pressed',String(!muted))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&running){audio.pause();finish()}else if(!running&&!stage.classList.contains('finished')&&e.key==='Enter'){begin()}});
