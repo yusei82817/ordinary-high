@@ -31,6 +31,35 @@ leaves:material("#386b43","#a4c36c","leaves",{roughness:1}),brick:material("#a45
 glass:new THREE.MeshStandardMaterial({color:0x8cc9d0,roughness:.16,metalness:.05,transparent:true,opacity:.58}),
 water:new THREE.MeshStandardMaterial({color:0x4b9eaa,roughness:.22,metalness:.08,transparent:true,opacity:.78})
 };
+const textureLoader=new THREE.TextureLoader();
+const textureRoot="https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/";
+function loadRealMap(target,asset,slot="map",repeat=1){
+  const url=textureRoot+asset+"/"+asset+"_"+(slot==="normalMap"?"nor_gl":"diff")+"_1k.jpg";
+  textureLoader.load(url,tex=>{
+    tex.colorSpace=slot==="map"?THREE.SRGBColorSpace:THREE.NoColorSpace;
+    tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(repeat,repeat);
+    tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    tex.magFilter=THREE.LinearFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;
+    target[slot]=tex;target.needsUpdate=true;
+  },undefined,()=>console.warn("Texture unavailable:",url));
+}
+function applyRealTexture(mat,asset,normal=false,repeat=1){
+  const targets=Array.isArray(mat)?mat:[mat];
+  for(const target of targets){loadRealMap(target,asset,"map",repeat);if(normal)loadRealMap(target,asset,"normalMap",repeat)}
+}
+// CC0 photographic PBR assets from Poly Haven. Procedural maps remain as offline fallbacks.
+applyRealTexture(mats.grass[2],"aerial_grass_rock",true,1);
+applyRealTexture([mats.grass[0],mats.grass[1],mats.grass[4],mats.grass[5]],"brown_mud",false,1);
+applyRealTexture(mats.grass[3],"brown_mud",false,1);
+applyRealTexture(mats.dirt,"brown_mud",true,1);
+applyRealTexture(mats.stone,"aerial_rocks_02",true,1);
+applyRealTexture(mats.sand,"aerial_sand",false,1);
+applyRealTexture([mats.wood[0],mats.wood[1],mats.wood[4],mats.wood[5]],"bark_brown_01",false,1);
+applyRealTexture([mats.wood[2],mats.wood[3]],"wood_floor_deck",false,1);
+applyRealTexture(mats.planks,"wood_floor_deck",false,1);
+applyRealTexture(mats.leaves,"forest_leaves_02",false,1);
+applyRealTexture(mats.brick,"brick_wall_001",false,1);
+
 const blockTypes=[
 {id:"grass",name:"草ブロック",color:"#547f3d",symbol:"G"},
 {id:"dirt",name:"土",color:"#76543a",symbol:"D"},
