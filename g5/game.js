@@ -117,7 +117,7 @@ const blockTypes=[
 const cubeGeo=new THREE.BoxGeometry(1,1,1),blocks=new Map(),blockMeshes=new Map(),decorations=[];
 let selected=0,playing=false,paused=true,worldSeed=Date.now()>>>0,worldTime=.28,toastTimer=0;
 const player={x:0,y:2.2,z:5,vx:0,vy:0,vz:0,yaw:0,pitch:0,onGround:false};
-const keys=new Set(),raycaster=new THREE.Raycaster();raycaster.far=7;
+const keys=new Set(),raycaster=new THREE.Raycaster();let mouseLookActive=false;raycaster.far=7;
 const matFor=id=>mats[id]||mats.grass;
 const keyOf=(x,y,z)=>`${x},${y},${z}`;
 function randomAt(x,z){let n=Math.sin(x*127.1+z*311.7+worldSeed*.00013)*43758.5453;return n-Math.floor(n)}
@@ -151,7 +151,7 @@ function boxHitsBlock(box,bx,by,bz){return box.maxX>bx-.5+EPS&&box.minX<bx+.5-EP
 function overlapsWorld(box){const x0=Math.floor(box.minX-.5),x1=Math.ceil(box.maxX+.5),y0=Math.floor(box.minY-.5),y1=Math.ceil(box.maxY+.5),z0=Math.floor(box.minZ-.5),z1=Math.ceil(box.maxZ+.5);for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)if(blocks.has(keyOf(x,y,z))&&boxHitsBlock(box,x,y,z))return true;return false}
 function placeBlock(){const hit=targetBlock();if(!hit)return;const normal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);const p=hit.object.userData,x=p.x+Math.round(normal.x),y=p.y+Math.round(normal.y),z=p.z+Math.round(normal.z);if(blocks.has(keyOf(x,y,z))){notify("そこには既にブロックがあります");return}if(overlapsWorld(playerBox(player.x,player.y,player.z))&&boxHitsBlock(playerBox(),x,y,z)){notify("プレイヤーと重なるため設置できません");return}if(boxHitsBlock(playerBox(),x,y,z)){notify("自分と重なる場所には置けません");return}addBlock(x,y,z,blockTypes[selected].id)}
 
-function lock(){canvas.requestPointerLock?.()}
+function lock(){try{const result=canvas.requestPointerLock?.();if(result&&typeof result.catch==="function")result.catch(err=>{hint.textContent="視点固定に失敗: "+err.message+"（WASD移動は使用可能）";});}catch(err){hint.textContent="視点固定に失敗: "+err.message;}}
 document.querySelector("#start-button").addEventListener("click",()=>{overlay.classList.add("hidden");playing=true;paused=false;lock();hint.textContent="WASDで移動 / 左クリックで破壊 / 右クリックで設置"});
 document.querySelector("#resume-button").addEventListener("click",()=>{pausePanel.classList.add("hidden");playing=true;paused=false;lock()});
 document.querySelector("#menu-button").addEventListener("click",()=>pauseGame());
@@ -159,11 +159,11 @@ document.querySelector("#back-button").addEventListener("click",()=>{pausePanel.
 document.querySelector("#new-world-button").addEventListener("click",()=>{generate((Math.random()*0xffffffff)>>>0);pausePanel.classList.add("hidden");playing=true;paused=false;lock();notify("新しいフロンティアが誕生しました")});
 document.querySelector("#save-button").addEventListener("click",saveWorld);
 function pauseGame(){if(!playing)return;playing=false;paused=true;pausePanel.classList.remove("hidden");document.exitPointerLock?.();if(dirty)notify("未保存の変更があります")}
-document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement!==canvas&&playing){hint.textContent="WASDで移動 / クリックで視点操作を再開";}});
-document.addEventListener("mousemove",e=>{if(document.pointerLockElement!==canvas||!playing)return;player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.002;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch))});
+document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement===canvas){mouseLookActive=true;hint.textContent="視点操作中 / WASDで移動";}else if(playing){mouseLookActive=true;hint.textContent="マウス視点操作（Pointer Lockなし） / WASDで移動";}});
+document.addEventListener("mousemove",e=>{if(!playing)return;if(document.pointerLockElement===canvas){player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.002;}else if(document.pointerLockElement===null&&document.hasFocus()&&e.buttons===0&&mouseLookActive){player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.002;}player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch))});
 document.addEventListener("keydown",e=>{keys.add(e.code);if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();if(e.code.startsWith("Digit")){const n=Number(e.code.slice(5));if(n>=1&&n<=9)selectBlock(n-1)}if(e.code==="Escape"&&playing)pauseGame();if(e.code==="Space"&&player.onGround&&playing){player.vy=7.2;player.onGround=false}});
 document.addEventListener("keyup",e=>keys.delete(e.code));
-canvas.addEventListener("contextmenu",e=>e.preventDefault());canvas.addEventListener("mousedown",e=>{if(!playing)return;if(document.pointerLockElement!==canvas){lock();if(e.button!==0)return}if(e.button===0&&document.pointerLockElement===canvas)breakBlock();if(e.button===2&&document.pointerLockElement===canvas)placeBlock()});
+canvas.addEventListener("contextmenu",e=>e.preventDefault());canvas.addEventListener("click",()=>{if(playing){mouseLookActive=true;if(document.pointerLockElement!==canvas)lock();}});canvas.addEventListener("mousedown",e=>{if(!playing)return;if(document.pointerLockElement!==canvas){mouseLookActive=true;lock();return}if(e.button===0)breakBlock();if(e.button===2)placeBlock()});
 document.querySelector("#resume-button").addEventListener("click",()=>{hint.textContent="探索中"});
 function moveAxis(axis,amount){
  if(Math.abs(amount)<1e-8)return;
