@@ -1,64 +1,113 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
 <defs>
-  <linearGradient id="room" x2="0" y2="1"><stop stop-color="#594052"/><stop offset="1" stop-color="#302d42"/></linearGradient>
-  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f5a17f"/><stop offset=".48" stop-color="#ffd49a"/><stop offset="1" stop-color="#e98b69"/></linearGradient>
-  <linearGradient id="sunlight" x2="0" y2="1"><stop stop-color="#fff4c6" stop-opacity=".8"/><stop offset="1" stop-color="#f5a16f" stop-opacity="0"/></linearGradient>
-  <linearGradient id="desk" x2="0" y2="1"><stop stop-color="#f7c477"/><stop offset=".12" stop-color="#bd7950"/><stop offset="1" stop-color="#493344"/></linearGradient>
-  <linearGradient id="curtain" x2="1"><stop stop-color="#f9a16f"/><stop offset=".55" stop-color="#f6c18a"/><stop offset="1" stop-color="#a85d59"/></linearGradient>
-  <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#4d3c50"/><stop offset=".55" stop-color="#72505a"/><stop offset="1" stop-color="#493747"/></linearGradient>
+ <linearGradient id="ceiling" x2="0" y2="1"><stop stop-color="#493c50"/><stop offset="1" stop-color="#76545b"/></linearGradient>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f49b83"/><stop offset=".38" stop-color="#ffc18e"/><stop offset=".72" stop-color="#ffe0a8"/><stop offset="1" stop-color="#d98a83"/></linearGradient>
+ <linearGradient id="windowGlow" x2="0" y2="1"><stop stop-color="#fff0c5" stop-opacity=".55"/><stop offset="1" stop-color="#f7a16d" stop-opacity="0"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#f7c77e"/><stop offset=".2" stop-color="#c98558"/><stop offset="1" stop-color="#704553"/></linearGradient>
+ <linearGradient id="woodSide" x2="0" y2="1"><stop stop-color="#a96750"/><stop offset="1" stop-color="#3c3040"/></linearGradient>
+ <linearGradient id="curtain" x2="1"><stop stop-color="#d87967"/><stop offset=".28" stop-color="#ffc08b"/><stop offset=".58" stop-color="#e99775"/><stop offset="1" stop-color="#9b5963"/></linearGradient>
+ <linearGradient id="board" x2="0" y2="1"><stop stop-color="#3c4447"/><stop offset="1" stop-color="#29373b"/></linearGradient>
+ <radialGradient id="sunBloom"><stop stop-color="#fff2c7" stop-opacity=".85"/><stop offset="1" stop-color="#ffd29a" stop-opacity="0"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="22"/></filter>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
+ <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
 </defs>
-<!-- classroom interior -->
-<rect width="1600" height="900" fill="url(#room)"/>
-<path d="M0 0H1600V92L0 128Z" fill="#473747"/>
-<path d="M0 126L1600 90V610L0 650Z" fill="#76505a"/>
-<path d="M0 0L1600 0L1600 88L0 125Z" fill="#514050"/>
-<!-- sunset outside the broad classroom windows -->
-<rect x="360" y="85" width="1190" height="490" fill="#3d3448" stroke="#b86d59" stroke-width="22"/>
-<rect x="382" y="106" width="1146" height="448" fill="url(#sky)"/>
-<circle cx="1260" cy="355" r="170" fill="#ffe6a6" opacity=".25" filter="url(#soft)"/>
-<path d="M382 390Q500 320 620 365T860 350T1110 365T1528 340V554H382Z" fill="#e9a17e" opacity=".42"/>
-<path d="M382 440Q560 365 710 420T1010 415T1280 405T1528 390V554H382Z" fill="#9a7180" opacity=".48"/>
-<path d="M382 470Q560 430 710 465T1020 450T1280 455T1528 435V554H382Z" fill="#72566d" opacity=".62"/>
-<path d="M390 210Q460 160 540 195T680 190T830 205M900 160Q990 120 1080 160T1240 150T1450 170" fill="none" stroke="#fff0d5" stroke-width="18" opacity=".42" stroke-linecap="round"/>
-<path d="M390 250Q480 220 560 245T710 240M1120 225Q1200 190 1300 220T1490 210" fill="none" stroke="#fff6e5" stroke-width="10" opacity=".35" stroke-linecap="round"/>
-<!-- window mullions -->
-<g fill="none" stroke="#633f49" stroke-width="23">
- <path d="M770 100V560M1155 100V560M375 320H1535"/>
+<!-- ceiling and classroom walls -->
+<rect width="1600" height="900" fill="url(#wall)"/>
+<path d="M0 0H1600V92L0 128Z" fill="url(#ceiling)"/>
+<path d="M0 118L1600 82V625L0 665Z" fill="#79535d"/>
+<path d="M0 620L1600 570V900H0Z" fill="#514050"/>
+<path d="M0 660L1600 610" stroke="#b47a6c" stroke-width="8" opacity=".55"/>
+<path d="M0 0L1600 0" stroke="#a17a78" stroke-width="5" opacity=".4"/>
+<!-- ceiling light and trim -->
+<path d="M170 40L510 30L540 44L190 58Z" fill="#c4a4a0" opacity=".35"/>
+<path d="M205 43L485 35L500 42L220 51Z" fill="#ffe5bd" opacity=".48"/>
+<path d="M0 130L350 147" stroke="#c58b78" stroke-width="9" opacity=".5"/>
+<!-- large sunset window -->
+<rect x="365" y="92" width="1190" height="492" fill="#5a3e4d" stroke="#a9655e" stroke-width="24"/>
+<rect x="382" y="109" width="1156" height="458" fill="url(#sky)"/>
+<rect x="382" y="109" width="1156" height="458" fill="url(#windowGlow)"/>
+<ellipse cx="1265" cy="358" rx="340" ry="250" fill="url(#sunBloom)" opacity=".82" filter="url(#blur)"/>
+<circle cx="1260" cy="370" r="67" fill="#fff0bd" opacity=".75"/>
+<!-- layered distant mountains and city silhouettes -->
+<path d="M382 390L470 335L535 365L635 292L730 360L820 300L910 358L1010 292L1110 360L1215 310L1300 355L1405 295L1538 365V567H382Z" fill="#d98e83" opacity=".48"/>
+<path d="M382 420L495 365L590 402L700 345L790 390L890 342L1000 397L1115 350L1210 395L1320 340L1435 395L1538 355V567H382Z" fill="#a86e7b" opacity=".6"/>
+<path d="M382 462Q500 420 625 448T865 435T1100 445T1335 420T1538 435V567H382Z" fill="#76566f" opacity=".62"/>
+<path d="M382 485Q550 450 700 477T1010 465T1270 470T1538 450V567H382Z" fill="#59465f" opacity=".58"/>
+<g fill="#55465c" opacity=".58">
+ <path d="M480 455h22v34h-22zM510 442h30v47h-30zM550 462h18v27h-18zM600 448h24v41h-24zM645 458h34v31h-34zM710 440h20v49h-20zM755 452h28v37h-28zM845 445h20v44h-20zM900 456h35v33h-35zM980 438h24v51h-24zM1040 450h32v39h-32zM1120 442h22v47h-22zM1180 456h34v33h-34zM1270 440h25v49h-25zM1340 452h34v37h-34zM1420 438h22v51h-22z"/>
 </g>
-<g fill="none" stroke="#e8a17a" stroke-width="5" opacity=".75">
- <path d="M770 100V560M1155 100V560M375 320H1535"/>
+<!-- soft clouds -->
+<g fill="none" stroke="#fff0d9" stroke-linecap="round">
+ <path d="M415 220Q480 182 550 210T680 208T805 220" stroke-width="18" opacity=".42"/>
+ <path d="M900 185Q980 150 1055 176T1190 178T1335 164T1490 190" stroke-width="15" opacity=".5"/>
+ <path d="M460 280Q530 255 600 275T730 270" stroke-width="9" opacity=".35"/>
+ <path d="M1110 255Q1200 225 1290 248T1480 242" stroke-width="10" opacity=".38"/>
 </g>
+<!-- window frame, deep jamb and mullions -->
+<g fill="none" stroke="#633f4a" stroke-width="25">
+ <path d="M770 100V578M1155 100V578M375 324H1548"/>
+</g>
+<g fill="none" stroke="#d18a70" stroke-width="4" opacity=".85">
+ <path d="M770 100V578M1155 100V578M375 324H1548"/>
+</g>
+<path d="M365 91H1555" stroke="#d99a7c" stroke-width="9"/>
+<path d="M365 584H1555" stroke="#4b3445" stroke-width="20"/>
+<!-- curtains with folds -->
+<path d="M395 94Q360 190 382 328Q392 458 470 570Q448 430 477 280Q490 170 445 105Z" fill="url(#curtain)"/>
+<path d="M405 110Q395 245 420 405Q430 485 460 545M430 108Q445 250 440 390Q438 470 470 535M455 120Q475 250 455 390" fill="none" stroke="#ffcf9d" stroke-width="12" opacity=".38"/>
+<path d="M1500 105Q1475 210 1490 340Q1500 465 1550 555L1600 580V90Z" fill="url(#curtain)" opacity=".72"/>
+<path d="M1520 115Q1508 260 1532 400T1580 550M1550 100Q1540 270 1560 420" fill="none" stroke="#ffd09b" stroke-width="12" opacity=".32"/>
 <!-- left wall and blackboard -->
-<path d="M0 140L345 158V560L0 590Z" fill="#554052"/>
-<rect x="0" y="210" width="330" height="300" rx="4" fill="#3b343e" stroke="#bd795d" stroke-width="18"/>
-<rect x="16" y="226" width="298" height="268" fill="#d99a4e"/>
-<path d="M16 226H314V494H16Z" fill="#f7bd62" opacity=".28"/>
-<path d="M20 490H320" stroke="#e8ae69" stroke-width="12"/>
-<rect x="75" y="95" width="78" height="62" fill="#392f3c" stroke="#a56c5e" stroke-width="8"/>
-<!-- curtains -->
-<path d="M420 105Q370 220 400 440Q430 510 485 550Q465 390 500 210Q470 140 420 105Z" fill="url(#curtain)" opacity=".92"/>
-<path d="M430 115Q415 280 460 500M455 130Q445 300 478 520" fill="none" stroke="#ffe0a5" stroke-width="10" opacity=".38"/>
-<path d="M1510 120Q1470 250 1518 480L1560 515V110Z" fill="url(#curtain)" opacity=".55"/>
-<!-- warm light cast across room -->
-<path d="M350 500L1600 590V900H0V690Z" fill="url(#sunlight)" opacity=".5"/>
-<!-- desks in perspective -->
-<g stroke="#382c3b" stroke-width="13" stroke-linejoin="round">
- <path d="M-40 670L235 650L340 710L35 735Z" fill="url(#desk)"/>
- <path d="M45 735L55 900M290 715L310 900" fill="none"/>
- <path d="M340 625L620 610L725 660L405 685Z" fill="url(#desk)"/>
- <path d="M405 685L420 900M680 660L695 900" fill="none"/>
- <path d="M700 650L1000 630L1125 685L770 710Z" fill="url(#desk)"/>
- <path d="M780 710L790 900M1080 690L1100 900" fill="none"/>
- <path d="M1160 620L1450 605L1585 655L1235 680Z" fill="url(#desk)"/>
- <path d="M1240 680L1250 900M1540 655L1560 900" fill="none"/>
- <path d="M170 500L445 485L555 525L245 550Z" fill="url(#desk)"/>
- <path d="M250 550L260 710M520 530L530 690" fill="none"/>
- <path d="M650 520L930 505L1050 550L730 575Z" fill="url(#desk)"/>
- <path d="M735 575L745 690M1015 550L1025 680" fill="none"/>
+<path d="M0 130L350 150V600L0 640Z" fill="#604555"/>
+<rect x="-12" y="205" width="350" height="310" rx="3" fill="#493744" stroke="#b87961" stroke-width="18"/>
+<rect x="4" y="221" width="318" height="278" fill="url(#board)"/>
+<path d="M22 244L290 238M28 257L175 253" stroke="#d7d4c5" stroke-width="3" opacity=".12"/>
+<path d="M-4 514L346 514" stroke="#d69a68" stroke-width="12"/>
+<path d="M10 527L335 527" stroke="#563c45" stroke-width="8"/>
+<rect x="80" y="86" width="94" height="68" fill="#4b3847" stroke="#a66b60" stroke-width="8"/>
+<rect x="91" y="97" width="72" height="45" fill="#8d6b70" opacity=".5"/>
+<!-- sunlight streaks across floor -->
+<path d="M380 560L1540 580L1600 900H210Z" fill="#f8b779" opacity=".12"/>
+<path d="M520 580L760 580L1120 900H760Z" fill="#ffd69b" opacity=".09"/>
+<path d="M1040 580L1160 580L1450 900H1320Z" fill="#ffe0ad" opacity=".1"/>
+<!-- desks: distant row -->
+<g stroke-linejoin="round">
+ <g opacity=".9">
+  <path d="M-20 566L155 548L260 575L65 601Z" fill="#f2bc76" stroke="#694452" stroke-width="12"/>
+  <path d="M65 601L70 740M235 580L245 720" stroke="#493441" stroke-width="14"/>
+  <path d="M365 532L575 516L675 543L445 570Z" fill="#f4c47c" stroke="#674451" stroke-width="12"/>
+  <path d="M445 570L452 720M650 548L657 700" stroke="#493441" stroke-width="14"/>
+  <path d="M760 522L970 510L1080 538L850 562Z" fill="#f7c77e" stroke="#674451" stroke-width="12"/>
+  <path d="M850 562L858 710M1050 542L1058 690" stroke="#493441" stroke-width="14"/>
+  <path d="M1190 532L1420 515L1545 545L1290 575Z" fill="#f2bd78" stroke="#674451" stroke-width="12"/>
+  <path d="M1290 575L1298 720M1515 550L1522 700" stroke="#493441" stroke-width="14"/>
+ </g>
+ <!-- foreground desks -->
+ <g>
+  <path d="M-80 685L245 650L380 710L20 754Z" fill="url(#wood)" stroke="#4b3443" stroke-width="17"/>
+  <path d="M20 754L28 900M345 716L355 900" stroke="#493340" stroke-width="22"/>
+  <path d="M-35 682L245 653L350 704" fill="none" stroke="#ffe0a0" stroke-width="6" opacity=".75"/>
+  <path d="M360 630L690 600L825 660L450 700Z" fill="url(#wood)" stroke="#4a3442" stroke-width="17"/>
+  <path d="M450 700L460 900M785 665L800 900" stroke="#493340" stroke-width="22"/>
+  <path d="M390 628L690 603L790 650" fill="none" stroke="#ffe0a0" stroke-width="6" opacity=".75"/>
+  <path d="M770 650L1100 618L1245 678L865 720Z" fill="url(#wood)" stroke="#4a3442" stroke-width="17"/>
+  <path d="M865 720L875 900M1205 682L1220 900" stroke="#493340" stroke-width="22"/>
+  <path d="M805 648L1100 621L1210 668" fill="none" stroke="#ffe0a0" stroke-width="6" opacity=".75"/>
+  <path d="M1190 625L1510 595L1660 655L1280 698Z" fill="url(#wood)" stroke="#4a3442" stroke-width="17"/>
+  <path d="M1280 698L1290 900M1620 660L1630 900" stroke="#493340" stroke-width="22"/>
+  <path d="M1225 623L1510 598L1625 645" fill="none" stroke="#ffe0a0" stroke-width="6" opacity=".75"/>
+ </g>
 </g>
-<g fill="none" stroke="#ffd18b" stroke-width="5" opacity=".75">
- <path d="M-10 665L235 646L330 704M350 620L620 605L710 652M710 645L1000 625L1110 677M1170 615L1450 600L1570 647"/>
+<!-- desk shadows -->
+<g fill="#241e30" opacity=".2" filter="url(#shadow)">
+ <path d="M0 755L380 715L450 770L30 815Z"/>
+ <path d="M430 705L825 665L900 730L470 785Z"/>
+ <path d="M850 730L1245 685L1320 750L890 810Z"/>
+ <path d="M1270 710L1600 675V770L1310 805Z"/>
 </g>
-<!-- subtle foreground vignette -->
-<rect width="1600" height="900" fill="#241b32" opacity=".12"/>
+<!-- warm atmospheric finish -->
+<rect width="1600" height="900" fill="#f2a17c" opacity=".045"/>
+<rect width="1600" height="900" fill="#211b2b" opacity=".09"/>
 </svg>
