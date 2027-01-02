@@ -480,15 +480,13 @@
         const totalDistance = screenHeight + creditsHeight;
         const speed = 34;
         const durationMs = (totalDistance / speed) * 1000;
-        // タイトルとMUSICが画面中央を通過する区間だけ流れ星を表示する。
-        const title = credits.querySelector('.credit-title');
+        // MUSICの見出しが画面中央付近に到達したら開始し、クレジット終了まで表示する。
         const musicTitle = Array.from(credits.querySelectorAll('.credit-title'))
           .find((el) => el.textContent.trim() === 'MUSIC');
-        const starStartMs = Math.max(0, (screenHeight + title.offsetTop - screenHeight * 0.55) / speed * 1000);
-        const starEndMs = Math.max(starStartMs, (screenHeight + musicTitle.offsetTop - screenHeight * 0.45) / speed * 1000);
+        const starStartMs = Math.max(0, (screenHeight + musicTitle.offsetTop - screenHeight * 0.5) / speed * 1000);
         if (!reducedMotion) {
           window.setTimeout(() => setShootingStars(true), starStartMs);
-          window.setTimeout(() => setShootingStars(false), starEndMs);
+          window.setTimeout(() => setShootingStars(false), durationMs);
         }
 
         const animation = credits.animate(
