@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <linearGradient id="room" x2="0" y2="1"><stop stop-color="#594052"/><stop offset="1" stop-color="#302d42"/></linearGradient>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f5a17f"/><stop offset=".48" stop-color="#ffd49a"/><stop offset="1" stop-color="#e98b69"/></linearGradient>
+  <linearGradient id="sunlight" x2="0" y2="1"><stop stop-color="#fff4c6" stop-opacity=".8"/><stop offset="1" stop-color="#f5a16f" stop-opacity="0"/></linearGradient>
+  <linearGradient id="desk" x2="0" y2="1"><stop stop-color="#f7c477"/><stop offset=".12" stop-color="#bd7950"/><stop offset="1" stop-color="#493344"/></linearGradient>
+  <linearGradient id="curtain" x2="1"><stop stop-color="#f9a16f"/><stop offset=".55" stop-color="#f6c18a"/><stop offset="1" stop-color="#a85d59"/></linearGradient>
+  <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<!-- classroom interior -->
+<rect width="1600" height="900" fill="url(#room)"/>
+<path d="M0 0H1600V92L0 128Z" fill="#473747"/>
+<path d="M0 126L1600 90V610L0 650Z" fill="#76505a"/>
+<path d="M0 0L1600 0L1600 88L0 125Z" fill="#514050"/>
+<!-- sunset outside the broad classroom windows -->
+<rect x="360" y="85" width="1190" height="490" fill="#3d3448" stroke="#b86d59" stroke-width="22"/>
+<rect x="382" y="106" width="1146" height="448" fill="url(#sky)"/>
+<circle cx="1260" cy="355" r="170" fill="#ffe6a6" opacity=".25" filter="url(#soft)"/>
+<path d="M382 390Q500 320 620 365T860 350T1110 365T1528 340V554H382Z" fill="#e9a17e" opacity=".42"/>
+<path d="M382 440Q560 365 710 420T1010 415T1280 405T1528 390V554H382Z" fill="#9a7180" opacity=".48"/>
+<path d="M382 470Q560 430 710 465T1020 450T1280 455T1528 435V554H382Z" fill="#72566d" opacity=".62"/>
+<path d="M390 210Q460 160 540 195T680 190T830 205M900 160Q990 120 1080 160T1240 150T1450 170" fill="none" stroke="#fff0d5" stroke-width="18" opacity=".42" stroke-linecap="round"/>
+<path d="M390 250Q480 220 560 245T710 240M1120 225Q1200 190 1300 220T1490 210" fill="none" stroke="#fff6e5" stroke-width="10" opacity=".35" stroke-linecap="round"/>
+<!-- window mullions -->
+<g fill="none" stroke="#633f49" stroke-width="23">
+ <path d="M770 100V560M1155 100V560M375 320H1535"/>
+</g>
+<g fill="none" stroke="#e8a17a" stroke-width="5" opacity=".75">
+ <path d="M770 100V560M1155 100V560M375 320H1535"/>
+</g>
+<!-- left wall and blackboard -->
+<path d="M0 140L345 158V560L0 590Z" fill="#554052"/>
+<rect x="0" y="210" width="330" height="300" rx="4" fill="#3b343e" stroke="#bd795d" stroke-width="18"/>
+<rect x="16" y="226" width="298" height="268" fill="#d99a4e"/>
+<path d="M16 226H314V494H16Z" fill="#f7bd62" opacity=".28"/>
+<path d="M20 490H320" stroke="#e8ae69" stroke-width="12"/>
+<rect x="75" y="95" width="78" height="62" fill="#392f3c" stroke="#a56c5e" stroke-width="8"/>
+<!-- curtains -->
+<path d="M420 105Q370 220 400 440Q430 510 485 550Q465 390 500 210Q470 140 420 105Z" fill="url(#curtain)" opacity=".92"/>
+<path d="M430 115Q415 280 460 500M455 130Q445 300 478 520" fill="none" stroke="#ffe0a5" stroke-width="10" opacity=".38"/>
+<path d="M1510 120Q1470 250 1518 480L1560 515V110Z" fill="url(#curtain)" opacity=".55"/>
+<!-- warm light cast across room -->
+<path d="M350 500L1600 590V900H0V690Z" fill="url(#sunlight)" opacity=".5"/>
+<!-- desks in perspective -->
+<g stroke="#382c3b" stroke-width="13" stroke-linejoin="round">
+ <path d="M-40 670L235 650L340 710L35 735Z" fill="url(#desk)"/>
+ <path d="M45 735L55 900M290 715L310 900" fill="none"/>
+ <path d="M340 625L620 610L725 660L405 685Z" fill="url(#desk)"/>
+ <path d="M405 685L420 900M680 660L695 900" fill="none"/>
+ <path d="M700 650L1000 630L1125 685L770 710Z" fill="url(#desk)"/>
+ <path d="M780 710L790 900M1080 690L1100 900" fill="none"/>
+ <path d="M1160 620L1450 605L1585 655L1235 680Z" fill="url(#desk)"/>
+ <path d="M1240 680L1250 900M1540 655L1560 900" fill="none"/>
+ <path d="M170 500L445 485L555 525L245 550Z" fill="url(#desk)"/>
+ <path d="M250 550L260 710M520 530L530 690" fill="none"/>
+ <path d="M650 520L930 505L1050 550L730 575Z" fill="url(#desk)"/>
+ <path d="M735 575L745 690M1015 550L1025 680" fill="none"/>
+</g>
+<g fill="none" stroke="#ffd18b" stroke-width="5" opacity=".75">
+ <path d="M-10 665L235 646L330 704M350 620L620 605L710 652M710 645L1000 625L1110 677M1170 615L1450 600L1570 647"/>
+</g>
+<!-- subtle foreground vignette -->
+<rect width="1600" height="900" fill="#241b32" opacity=".12"/>
+</svg>
