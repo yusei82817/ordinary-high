@@ -43,7 +43,15 @@
     .credits-content {
       position: absolute; top: 100%; width: 90%; max-width: 700px;
       text-align: center; padding-bottom: 10vh; will-change: transform;
+      z-index: 2;
     }
+    /* タイトルからMUSICまでの流れ星 */
+    #shooting-stars {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 1; pointer-events: none; opacity: 0;
+      transition: opacity .8s ease;
+    }
+    #shooting-stars.active { opacity: 1; }
     .credit-title { font-size: 2.5rem; letter-spacing: .3em; margin-bottom: 80px; font-weight: 700; }
     .credit-section { margin-bottom: 60px; }
     .role { font-size: .85rem; color: #999; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 8px; }
@@ -107,6 +115,7 @@
     </div>
   </div>
 
+  <canvas id="shooting-stars" aria-hidden="true"></canvas>
   <div class="credits-wrapper">
     <div class="credits-content" id="credits">
       <div class="credit-title">RHYTHMOS VOLT AND STAR</div>
@@ -329,6 +338,82 @@
       const okBtn = document.getElementById('ok-btn');
       const credits = document.getElementById('credits');
       const homeBtn = document.getElementById('home-btn');
+      const starCanvas = document.getElementById('shooting-stars');
+      const starCtx = starCanvas.getContext('2d');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let starFrame = 0;
+      let starActive = false;
+      let starParticles = [];
+
+      function resizeStarCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        starCanvas.width = Math.round(window.innerWidth * dpr);
+        starCanvas.height = Math.round(window.innerHeight * dpr);
+        starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeStarCanvas();
+      window.addEventListener('resize', resizeStarCanvas);
+
+      function spawnShootingStar() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const sx = w * (0.82 + Math.random() * 0.2);
+        const sy = h * (-0.08 + Math.random() * 0.2);
+        const ex = w * (0.12 + Math.random() * 0.24);
+        const ey = h * (0.48 + Math.random() * 0.2);
+        const dx = ex - sx;
+        const dy = ey - sy;
+        const length = Math.hypot(dx, dy);
+        const speed = 7 + Math.random() * 5;
+        starParticles.push({
+          x: sx, y: sy, vx: dx / length * speed, vy: dy / length * speed,
+          life: 0, maxLife: length / speed, length: 65 + Math.random() * 85,
+          width: 1 + Math.random() * 1.5
+        });
+      }
+
+      function drawShootingStars() {
+        if (!starActive) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        starCtx.clearRect(0, 0, w, h);
+        if (Math.random() < 0.22 && starParticles.length < 7) spawnShootingStar();
+        starParticles = starParticles.filter((s) => s.life < s.maxLife);
+        starParticles.forEach((s) => {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.life += 1;
+          const alpha = Math.min(1, s.life / 8, (s.maxLife - s.life) / 18);
+          const tailX = s.x - s.vx * s.length / Math.hypot(s.vx, s.vy);
+          const tailY = s.y - s.vy * s.length / Math.hypot(s.vx, s.vy);
+          const gradient = starCtx.createLinearGradient(tailX, tailY, s.x, s.y);
+          gradient.addColorStop(0, 'rgba(150,190,255,0)');
+          gradient.addColorStop(0.72, `rgba(190,220,255,${Math.max(0, alpha) * 0.35})`);
+          gradient.addColorStop(1, `rgba(255,255,255,${Math.max(0, alpha)})`);
+          starCtx.beginPath();
+          starCtx.moveTo(tailX, tailY);
+          starCtx.lineTo(s.x, s.y);
+          starCtx.strokeStyle = gradient;
+          starCtx.lineWidth = s.width;
+          starCtx.shadowBlur = 12;
+          starCtx.shadowColor = 'rgba(170,210,255,.8)';
+          starCtx.stroke();
+        });
+        starFrame = requestAnimationFrame(drawShootingStars);
+      }
+
+      function setShootingStars(active) {
+        starActive = active;
+        starCanvas.classList.toggle('active', active);
+        if (active && !reducedMotion && !starFrame) {
+          drawShootingStars();
+        } else if (!active) {
+          cancelAnimationFrame(starFrame);
+          starFrame = 0;
+          starParticles = [];
+          starCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+      }
 
       const playlist = [
         './君は彗星.wav',
@@ -367,6 +452,16 @@
         const totalDistance = screenHeight + creditsHeight;
         const speed = 34;
         const durationMs = (totalDistance / speed) * 1000;
+        // タイトルとMUSICが画面中央を通過する区間だけ流れ星を表示する。
+        const title = credits.querySelector('.credit-title');
+        const musicTitle = Array.from(credits.querySelectorAll('.credit-title'))
+          .find((el) => el.textContent.trim() === 'MUSIC');
+        const starStartMs = Math.max(0, (title.offsetTop - screenHeight * 0.55) / speed * 1000);
+        const starEndMs = Math.max(starStartMs, (musicTitle.offsetTop - screenHeight * 0.45) / speed * 1000);
+        if (!reducedMotion) {
+          window.setTimeout(() => setShootingStars(true), starStartMs);
+          window.setTimeout(() => setShootingStars(false), starEndMs);
+        }
 
         const animation = credits.animate(
           [
