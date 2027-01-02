@@ -469,14 +469,6 @@
       let starActive = false;
       let starParticles = [];
 
-      function resizeStarCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        starCanvas.width = Math.round(window.innerWidth * dpr);
-        starCanvas.height = Math.round(window.innerHeight * dpr);
-        starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      resizeStarCanvas();
-      window.addEventListener('resize', resizeStarCanvas);
 
       function spawnShootingStar() {
         const w = window.innerWidth;
