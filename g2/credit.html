@@ -456,8 +456,8 @@
         const title = credits.querySelector('.credit-title');
         const musicTitle = Array.from(credits.querySelectorAll('.credit-title'))
           .find((el) => el.textContent.trim() === 'MUSIC');
-        const starStartMs = Math.max(0, (title.offsetTop - screenHeight * 0.55) / speed * 1000);
-        const starEndMs = Math.max(starStartMs, (musicTitle.offsetTop - screenHeight * 0.45) / speed * 1000);
+        const starStartMs = Math.max(0, (screenHeight + title.offsetTop - screenHeight * 0.55) / speed * 1000);
+        const starEndMs = Math.max(starStartMs, (screenHeight + musicTitle.offsetTop - screenHeight * 0.45) / speed * 1000);
         if (!reducedMotion) {
           window.setTimeout(() => setShootingStars(true), starStartMs);
           window.setTimeout(() => setShootingStars(false), starEndMs);
