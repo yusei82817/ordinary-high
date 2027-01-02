@@ -357,10 +357,11 @@
       function spawnShootingStar() {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        const sx = w * (0.82 + Math.random() * 0.2);
-        const sy = h * (-0.08 + Math.random() * 0.2);
-        const ex = w * (0.12 + Math.random() * 0.24);
-        const ey = h * (0.48 + Math.random() * 0.2);
+        // 始点・終点を広い範囲に散らし、毎回異なる斜めの軌道にする。
+        const sx = w * (0.62 + Math.random() * 0.48);
+        const sy = h * (-0.18 + Math.random() * 0.34);
+        const ex = w * (0.02 + Math.random() * 0.48);
+        const ey = h * (0.48 + Math.random() * 0.42);
         const dx = ex - sx;
         const dy = ey - sy;
         const length = Math.hypot(dx, dy);
@@ -370,7 +371,8 @@
           life: 0, maxLife: length / speed,
           angle: Math.random() * Math.PI * 2,
           spin: (Math.random() < 0.5 ? -1 : 1) * (0.045 + Math.random() * 0.035),
-          scale: 0.78 + Math.random() * 0.48,
+          // 小粒から大きめまで、流星ごとのサイズ差をはっきり付ける。
+          scale: 0.58 + Math.random() * 1.02,
           trail: []
         });
       }
