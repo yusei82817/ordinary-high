@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Credits</title>
+  <link rel="icon" href="data:,">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -371,6 +372,12 @@
 
       const backgroundCanvas = document.getElementById('background-stars');
       const backgroundCtx = backgroundCanvas.getContext('2d');
+      const starCanvas = document.getElementById('shooting-stars');
+      const starCtx = starCanvas.getContext('2d');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let starFrame = 0;
+      let starActive = false;
+      let starParticles = [];
       let backgroundFrame = 0;
       let backgroundStars = [];
 
@@ -462,12 +469,6 @@
       window.addEventListener('resize', resizeStarCanvas);
 
 
-      const starCanvas = document.getElementById('shooting-stars');
-      const starCtx = starCanvas.getContext('2d');
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let starFrame = 0;
-      let starActive = false;
-      let starParticles = [];
 
 
       function spawnShootingStar() {
