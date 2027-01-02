@@ -92,6 +92,16 @@
     .project-link .project-name { display: block; margin-bottom: 8px; font-size: 1.2rem; letter-spacing: .1em; }
     .project-link .project-description { display: block; color: #b8b8b8; font-size: .86rem; line-height: 1.8; letter-spacing: .04em; }
 
+    #credit-timer {
+      position: fixed; top: 18px; right: 22px; z-index: 30;
+      padding: 9px 13px; color: rgba(226,239,255,.9);
+      background: rgba(3,9,22,.58); border: 1px solid rgba(173,207,245,.28);
+      border-radius: 4px; font: 600 14px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .08em; font-variant-numeric: tabular-nums;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+    #credit-timer.visible { opacity: 1; visibility: visible; }
     #home-btn {
       position: fixed; right: 32px; bottom: 32px; padding: 12px 28px;
       background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.7);
@@ -323,6 +333,7 @@
   </div>
 
   <a href="./index.html" id="home-btn">トップへ戻る</a>
+  <div id="credit-timer" role="timer" aria-label="クレジット開始からの経過時間">00:00.000</div>
 
   <script>
     window.addEventListener('DOMContentLoaded', () => {
@@ -330,6 +341,26 @@
       const okBtn = document.getElementById('ok-btn');
       const credits = document.getElementById('credits');
       const homeBtn = document.getElementById('home-btn');
+      const creditTimer = document.getElementById('credit-timer');
+      let creditStartedAt = 0;
+      let timerInterval = 0;
+      let creditTimerRunning = false;
+
+      function formatElapsed(ms) {
+        const totalSeconds = ms / 1000;
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = Math.floor(totalSeconds % 60);
+        const millis = Math.floor(ms % 1000);
+        return String(minutes).padStart(2, '0') + ':' +
+          String(seconds).padStart(2, '0') + '.' +
+          String(millis).padStart(3, '0');
+      }
+
+      function updateCreditTimer() {
+        if (!creditTimerRunning) return;
+        creditTimer.textContent = formatElapsed(performance.now() - creditStartedAt);
+      }
+
       const backgroundCanvas = document.getElementById('background-stars');
       const backgroundCtx = backgroundCanvas.getContext('2d');
       const starCanvas = document.getElementById('shooting-stars');
@@ -562,8 +593,20 @@
         animation.onfinish = () => homeBtn.classList.add('visible');
       }
 
+      document.addEventListener('keydown', (event) => {
+        if (event.code !== 'Space' || !creditTimerRunning || event.repeat) return;
+        event.preventDefault();
+        const elapsedSeconds = (performance.now() - creditStartedAt) / 1000;
+        console.log(`[CREDIT TIMER] ${elapsedSeconds.toFixed(3)} seconds`);
+      });
+
       okBtn.addEventListener('click', () => {
         startModal.classList.add('hidden');
+        creditStartedAt = performance.now();
+        creditTimerRunning = true;
+        creditTimer.classList.add('visible');
+        updateCreditTimer();
+        timerInterval = window.setInterval(updateCreditTimer, 30);
         playNextTrack();
         startCredits();
       });
