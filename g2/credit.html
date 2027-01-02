@@ -46,7 +46,7 @@
     .credits-wrapper::before { top: 0; background: linear-gradient(to bottom,#050505 0%,transparent 100%); }
     .credits-wrapper::after { bottom: 0; background: linear-gradient(to top,#050505 0%,transparent 100%); }
     .credits-content {
-      position: absolute; top: 100%; width: 90%; max-width: 700px;
+      position: absolute; top: 0; width: 90%; max-width: 700px;
       text-align: center; padding-bottom: 10vh; will-change: transform;
       z-index: 3;
     }
@@ -573,6 +573,8 @@
         const creditsHeight = credits.offsetHeight;
         const totalDistance = screenHeight + creditsHeight;
         const speed = 34;
+        // 初期位置を画面上端基準に固定し、画面下から確実に流し始める。
+        credits.style.top = '0px';
         const durationMs = (totalDistance / speed) * 1000;
         // MUSICの見出しが画面中央付近に到達したら開始し、クレジット終了まで表示する。
         const musicTitle = Array.from(credits.querySelectorAll('.credit-title'))
@@ -585,8 +587,8 @@
 
         const animation = credits.animate(
           [
-            { transform: 'translateY(0)' },
-            { transform: `translateY(-${totalDistance}px)` }
+            { transform: `translateY(${screenHeight}px)` },
+            { transform: `translateY(-${creditsHeight}px)` }
           ],
           { duration: durationMs, easing: 'linear', fill: 'forwards' }
         );
